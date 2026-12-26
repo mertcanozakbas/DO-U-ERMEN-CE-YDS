@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOAP | Doğu Ermenicesi Okuma ve YDS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--panel:#1b263b;--panel2:#1e293b;--gold:#d4af37;--gold2:#eab308}
+*{box-sizing:border-box} body{margin:0;background:var(--navy);color:#e5e7eb;font-family:Inter, sans-serif}
+.hy,.armenian{font-family:'Sylfaen','Noto Sans Armenian',serif}
+.tab{border:1px solid #475569;color:#cbd5e1;padding:.7rem 1rem;border-radius:.8rem;font-weight:600}
+.tab.active{background:#d4af37;color:#0d1b2a;border-color:#d4af37}
+.panel{background:var(--panel);border:1px solid #334155;border-radius:1rem}
+.word{cursor:pointer;border-radius:4px;padding:0 1px;transition:.15s;display:inline}
+.word:hover,.word:focus{color:#facc15;text-decoration:underline;text-decoration-color:#d4af37;text-underline-offset:4px;background:#d4af3718;outline:none}
+#popover{position:fixed;z-index:50;width:min(340px,calc(100vw - 24px));background:#f8fafc;color:#0f172a;border:1px solid #d4af37;border-radius:14px;padding:14px;box-shadow:0 18px 50px #0009;display:none}
+#popover .hy{font-size:1.25rem;color:#7c5b00}
+.reading{line-height:2.15;letter-spacing:.01em}
+.reading p{margin:0 0 1.1rem}
+.gold-card{border:1px solid #b9972e;background:#182638;border-radius:12px;padding:14px}
+.choice{width:100%;text-align:left;padding:12px 14px;border:1px solid #475569;border-radius:10px;background:#243247;color:#e5e7eb;transition:.15s}
+.choice:hover:not(:disabled){border-color:#d4af37;background:#2b3a50}
+.choice.correct{background:#14532d;border-color:#22c55e;color:#dcfce7}
+.choice.wrong{background:#7f1d1d;border-color:#ef4444;color:#fee2e2}
+.choice:disabled{cursor:default}
+button:focus-visible{outline:2px solid #facc15;outline-offset:3px}
+.small-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#64748b;font-weight:700}
+@media(max-width:640px){.reading{line-height:2.05}.tab{font-size:.82rem;padding:.65rem .75rem}}
+</style>
+</head>
+<body>
+<div class="max-w-5xl mx-auto px-4 py-5 sm:py-8">
+<header class="mb-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div><div class="text-xs tracking-[.2em] text-yellow-400 font-bold">ACADEMIC ARMENIAN</div><h1 class="text-2xl sm:text-3xl font-bold mt-1">SOAP</h1><p class="text-slate-400 text-sm mt-1">Doğu Ermenicesi okuma ve kelime çalışması</p></div>
+    <div class="text-xs text-slate-400 border border-slate-700 rounded-full px-3 py-2">B1–B2 • YDS odaklı</div>
+  </div>
+  <nav class="flex gap-2" aria-label="Ana menü">
+    <button class="tab active" id="readTab" onclick="showTab('reading')">A. Doğu Ermenicesi Okuma</button>
+    <button class="tab" id="testTab" onclick="showTab('test')">B. Akademik Kelime Testi</button>
+  </nav>
+</header>
+
+<main>
+<section id="readingSection">
+  <div class="panel p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div><div class="small-label">Okuma metni</div><h2 class="text-xl font-bold mt-1">Օճառ</h2></div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400">Yazı boyutu</span>
+        <button class="border border-slate-600 rounded-lg px-3 py-2 hover:border-yellow-400" onclick="changeFont(-10)" aria-label="Yazıyı küçült">A−</button>
+        <span id="fontValue" class="text-xs text-yellow-300 w-10 text-center">100%</span>
+        <button class="border border-slate-600 rounded-lg px-3 py-2 hover:border-yellow-400" onclick="changeFont(10)" aria-label="Yazıyı büyüt">A+</button>
+      </div>
+    </div>
+    <article id="armenianText" class="hy reading text-slate-100" style="font-size:24px">
+      <p><span class="word" tabindex="0" data-w="Օճառը">Օճառը</span> <span class="word" tabindex="0" data-w="գոյություն">գոյություն</span> <span class="word" tabindex="0" data-w="ունի">ունի</span> <span class="word" tabindex="0" data-w="հազարավոր">հազարավոր</span> <span class="word" tabindex="0" data-w="տարիներ">տարիներ</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Օճառի">Օճառի</span> <span class="word" tabindex="0" data-w="վաղ">վաղ</span> <span class="word" tabindex="0" data-w="տեսակները">տեսակները</span> <span class="word" tabindex="0" data-w="պատրաստում">պատրաստում</span> <span class="word" tabindex="0" data-w="էին">էին</span> <span class="word" tabindex="0" data-w="կենդանական">կենդանական</span> <span class="word" tabindex="0" data-w="ճարպերից">ճարպերից</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Երբ">Երբ</span> <span class="word" tabindex="0" data-w="կենդանական">կենդանական</span> <span class="word" tabindex="0" data-w="ճարպերը">ճարպերը</span> <span class="word" tabindex="0" data-w="եռացնում">եռացնում</span> <span class="word" tabindex="0" data-w="էին">էին</span>, <span class="word" tabindex="0" data-w="դրանք">դրանք</span> <span class="word" tabindex="0" data-w="վերածվում">վերածվում</span> <span class="word" tabindex="0" data-w="էին">էին</span> <span class="word" tabindex="0" data-w="օճառի">օճառի</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Որոշ">Որոշ</span> <span class="word" tabindex="0" data-w="մարդիկ">մարդիկ</span> <span class="word" tabindex="0" data-w="կարծում">կարծում</span> <span class="word" tabindex="0" data-w="են">են</span>, <span class="word" tabindex="0" data-w="որ">որ</span> <span class="word" tabindex="0" data-w="օճառը">օճառը</span> <span class="word" tabindex="0" data-w="հայտնագործվել">հայտնագործվել</span> <span class="word" tabindex="0" data-w="է">է</span> <span class="word" tabindex="0" data-w="դեռևս">դեռևս</span> <span class="word" tabindex="0" data-w="մ.թ.ա.">մ.թ.ա.</span> <span class="word" tabindex="0" data-w="2800">2800</span> <span class="word" tabindex="0" data-w="թվականին">թվականին</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Չնայած">Չնայած</span> <span class="word" tabindex="0" data-w="օճառը">օճառը</span> <span class="word" tabindex="0" data-w="շատ">շատ</span> <span class="word" tabindex="0" data-w="հին">հին</span> <span class="word" tabindex="0" data-w="է">է</span>, <span class="word" tabindex="0" data-w="այն">այն</span> <span class="word" tabindex="0" data-w="լայն">լայն</span> <span class="word" tabindex="0" data-w="տարածում">տարածում</span> <span class="word" tabindex="0" data-w="գտավ">գտավ</span> <span class="word" tabindex="0" data-w="միայն">միայն</span> <span class="word" tabindex="0" data-w="1600-ական">1600-ական</span> <span class="word" tabindex="0" data-w="թվականներին">թվականներին</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Մինչև">Մինչև</span> <span class="word" tabindex="0" data-w="1600-ական">1600-ական</span> <span class="word" tabindex="0" data-w="թվականները">թվականները</span>, <span class="word" tabindex="0" data-w="մարդկանց">մարդկանց</span> <span class="word" tabindex="0" data-w="մեծ">մեծ</span> <span class="word" tabindex="0" data-w="մասը">մասը</span> <span class="word" tabindex="0" data-w="չէր">չէր</span> <span class="word" tabindex="0" data-w="կարողանում">կարողանում</span> <span class="word" tabindex="0" data-w="օճառ">օճառ</span> <span class="word" tabindex="0" data-w="գնել">գնել</span>, <span class="word" tabindex="0" data-w="քանի">քանի</span> <span class="word" tabindex="0" data-w="որ">որ</span> <span class="word" tabindex="0" data-w="այն">այն</span> <span class="word" tabindex="0" data-w="չափազանց">չափազանց</span> <span class="word" tabindex="0" data-w="թանկ">թանկ</span> <span class="word" tabindex="0" data-w="էր">էր</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Շատ">Շատ</span> <span class="word" tabindex="0" data-w="մարդիկ">մարդիկ</span> <span class="word" tabindex="0" data-w="հիվանդանում">հիվանդանում</span> <span class="word" tabindex="0" data-w="էին">էին</span>, <span class="word" tabindex="0" data-w="որովհետև">որովհետև</span> <span class="word" tabindex="0" data-w="օճառով">օճառով</span> <span class="word" tabindex="0" data-w="չէին">չէին</span> <span class="word" tabindex="0" data-w="լվանում">լվանում</span> <span class="word" tabindex="0" data-w="իրենց">իրենց</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Այժմ">Այժմ</span> <span class="word" tabindex="0" data-w="օճառը">օճառը</span> <span class="word" tabindex="0" data-w="էժան">էժան</span> <span class="word" tabindex="0" data-w="է">է</span> <span class="word" tabindex="0" data-w="և">և</span> <span class="word" tabindex="0" data-w="հեշտ">հեշտ</span> <span class="word" tabindex="0" data-w="է">է</span> <span class="word" tabindex="0" data-w="պատրաստել">պատրաստել</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Օճառի">Օճառի</span> <span class="word" tabindex="0" data-w="մեծ">մեծ</span> <span class="word" tabindex="0" data-w="մասը">մասը</span> <span class="word" tabindex="0" data-w="պատրաստվում">պատրաստվում</span> <span class="word" tabindex="0" data-w="է">է</span> <span class="word" tabindex="0" data-w="գործարաններում">գործարաններում</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Մարդիկ">Մարդիկ</span> <span class="word" tabindex="0" data-w="այլևս">այլևս</span> <span class="word" tabindex="0" data-w="ստիպված">ստիպված</span> <span class="word" tabindex="0" data-w="չեն">չեն</span> <span class="word" tabindex="0" data-w="կենդանական">կենդանական</span> <span class="word" tabindex="0" data-w="ճարպերը">ճարպերը</span> <span class="word" tabindex="0" data-w="եռացնել">եռացնել</span>՝ <span class="word" tabindex="0" data-w="սեփական">սեփական</span> <span class="word" tabindex="0" data-w="օճառը">օճառը</span> <span class="word" tabindex="0" data-w="պատրաստելու">պատրաստելու</span> <span class="word" tabindex="0" data-w="համար">համար</span>։</p>
+      <p><span class="word" tabindex="0" data-w="Նրանք">Նրանք</span> <span class="word" tabindex="0" data-w="կարող">կարող</span> <span class="word" tabindex="0" data-w="են">են</span> <span class="word" tabindex="0" data-w="պարզապես">պարզապես</span> <span class="word" tabindex="0" data-w="այն">այն</span> <span class="word" tabindex="0" data-w="գնել">գնել</span> <span class="word" tabindex="0" data-w="խանութից">խանութից</span>։</p>
+    </article>
+    <div class="mt-5 pt-4 border-t border-slate-700 text-xs text-slate-400">Kelime bilgisi için Ermenice kelimelere dokun. Baloncuk; yalın biçimi, sözcük türünü ve iki dildeki anlamını gösterir.</div>
+  </div>
+
+  <section class="mt-6">
+    <div class="flex items-center gap-2 mb-3"><span class="text-yellow-400 text-xl">✦</span><h2 class="text-xl font-bold">Կարճ YDS տեղեկություններ</h2></div>
+    <p class="text-sm text-slate-400 mb-3">Metinde geçen yapılardan çıkarılmış kısa sınav notları</p>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div class="gold-card"><div class="text-yellow-300 font-bold mb-1">1. Չնայած …, …</div><p class="text-sm">“... olmasına rağmen” anlamında karşıtlık kurar. İngilizce karşılığı <b>although / even though</b>. Ardından gelen ana cümleyle anlam ilişkisine dikkat et.</p></div>
+      <div class="gold-card"><div class="text-yellow-300 font-bold mb-1">2. քանի որ</div><p class="text-sm">“Çünkü / -dığı için” anlamında neden bildirir. İngilizce <b>because / since</b>. Metinde fiyatın yüksek olmasını gerekçe olarak açıklar.</p></div>
+      <div class="gold-card"><div class="text-yellow-300 font-bold mb-1">3. վերածվել + սեռական հոլով</div><p class="text-sm"><b>վերածվել</b> “-e dönüşmek” fiilidir; dönüşülen şeyi belirtirken օճառի biçimindeki gibi սեռական հոլով kullanılır. İngilizce: <b>turn into</b>.</p></div>
+      <div class="gold-card"><div class="text-yellow-300 font-bold mb-1">4. Edilgen çatı</div><p class="text-sm"><b>հայտնագործվել է</b> ve <b>պատրաստվում է</b> edilgen yapılardır: “icat edilmiştir / üretilir”. Özne işi yapan değil, işten etkilenen ögedir.</p></div>
+      <div class="gold-card"><div class="text-yellow-300 font-bold mb-1">5. geniş zaman / geçmiş alışkanlık</div><p class="text-sm"><b>պատրաստում էին, եռացնում էին, հիվանդանում էին</b> biçimleri geçmişte tekrarlanan veya süregelen eylemleri anlatır. İngilizcede çoğu bağlamda <b>used to / would</b> ile karşılanabilir.</p></div>
+      <div class="gold-card"><div class="text-yellow-300 font-bold mb-1">6. դեռևս / միայն</div><p class="text-sm"><b>դեռևս</b> “henüz, daha o tarihte / as early as”; <b>միայն</b> “yalnızca”. Birlikte tarih vurgusunu ve sınırlamayı doğru okumak önemlidir.</p></div>
+      <div class="gold-card"><div class="text-yellow-300 font-bold mb-1">7. artık: այլևս … չեն</div><p class="text-sm"><b>այլևս</b> “artık” anlamı taşır. Olumsuz fiille kullanıldığında “artık ... yapmıyor / yapmak zorunda değil” anlamı verir.</p></div>
+      <div class="gold-card"><div class="text-yellow-300 font-bold mb-1">8. amaç bildirme: … համար</div><p class="text-sm"><b>պատրաստելու համար</b> “hazırlamak için” demektir. Mastar/isim-fiil biçimi + համար yapısı amaç bildirir; İngilizce <b>in order to / for</b>.</p></div>
+    </div>
+  </section>
+</section>
+
+<section id="testSection" class="hidden">
+  <div class="panel p-4 sm:p-6">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+      <div><div class="small-label">Akademik kelime testi</div><h2 class="text-xl font-bold mt-1">Çift yönlü kelime bilgisi</h2></div>
+      <select id="mode" class="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm" onchange="startTest()">
+        <option value="all">Tümü (karışık)</option><option value="hy">HY → TR</option><option value="tr">TR → HY</option>
+      </select>
+    </div>
+    <div id="quizArea">
+      <div class="flex justify-between text-sm mb-2"><span id="counter">Soru 1 / 16</span><span id="score">Skor: 0</span></div>
+      <div class="h-2 bg-slate-700 rounded-full overflow-hidden mb-6"><div id="progress" class="h-full bg-yellow-500 rounded-full" style="width:0%"></div></div>
+      <div class="text-xs text-yellow-300 font-bold tracking-wider mb-2" id="direction">ERMENİCE → TÜRKÇE</div>
+      <div id="question" class="text-xl sm:text-2xl font-bold mb-5 hy">կենդանական</div>
+      <div id="options" class="grid gap-3"></div>
+      <div id="feedback" class="hidden mt-5 rounded-xl border border-slate-600 bg-slate-800 p-4"></div>
+      <button id="nextBtn" class="hidden mt-5 bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold rounded-lg px-5 py-3" onclick="nextQuestion()">Sonraki soru →</button>
+    </div>
+    <div id="resultArea" class="hidden text-center py-8">
+      <div class="text-5xl mb-4">🏆</div><h2 class="text-2xl font-bold mb-2">Test tamamlandı!</h2>
+      <div id="finalScore" class="text-4xl font-bold text-yellow-400 my-4">0 / 16</div>
+      <p id="message" class="text-slate-300 mb-6"></p>
+      <div class="flex flex-wrap justify-center gap-3"><button class="bg-yellow-500 text-slate-950 font-bold rounded-lg px-5 py-3" onclick="startTest()">Testi Yeniden Başlat</button><button class="border border-slate-500 rounded-lg px-5 py-3" onclick="showTab('reading')">Metne Dön</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="text-center text-xs text-slate-500 mt-8 pb-4">SOAP • Doğu Ermenicesi akademik okuma çalışması</footer>
+</div>
+
+<div id="popover" role="dialog" aria-live="polite" aria-label="Kelime sözlüğü">
+  <div class="flex items-start justify-between gap-2"><div><div class="small-label">Kelime sözlüğü</div><div id="popWord" class="hy font-bold text-2xl"></div></div><button onclick="closePop()" class="text-slate-500 text-2xl leading-none" aria-label="Kapat">×</button></div>
+  <div class="mt-3 space-y-2 text-sm">
+    <div><span class="small-label">Yalın / mastar hâli</span><div id="popLemma" class="hy font-semibold text-lg"></div></div>
+    <div><span class="small-label">Sözcük türü</span><div id="popType" class="font-semibold"></div></div>
+    <div><span class="small-label">Türkçe anlamı</span><div id="popTr"></div></div>
+    <div><span class="small-label">İngilizce anlamı</span><div id="popEn"></div></div>
+  </div>
+</div>
+
+<script>
+const lex = {
+"Օճառը":["օճառ","İsim","sabun","soap"],"գոյություն":["գոյություն","İsim","varlık; mevcudiyet","existence"],"ունի":["ունենալ","Fiil","sahiptir; vardır","has"],"հազարավոր":["հազարավոր","Sıfat","binlerce","thousands of"],"տարիներ":["տարի","İsim","yıllar","years"],
+"Օճառի":["օճառ","İsim","sabunun","of soap"],"վաղ":["վաղ","Sıfat / Zarf","erken; eski dönemlere ait","early"],"տեսակները":["տեսակ","İsim","türleri","types"],"պատրաստում":["պատրաստել","Fiil","hazırlamak; üretmek","make; produce"],"էին":["լինել","Yardımcı fiil","idi / -yorlardı","were"],"կենդանական":["կենդանական","Sıfat","hayvansal","animal"],"ճարպերից":["ճարպ","İsim","yağlardan","from fats"],
+"Երբ":["երբ","Bağlaç","-dığında; ne zaman","when"],"ճարպերը":["ճարպ","İsim","yağlar","fats"],"եռացնում":["եռացնել","Fiil","kaynatmak","boil"],"դրանք":["դա","Zamir","onlar; bunlar","they; these"],"վերածվում":["վերածվել","Fiil","dönüşmek","turn into"],"օճառի":["օճառ","İsim","sabuna","into soap"],
+"Որոշ":["որոշ","Belirteç / Sıfat","bazı","some"],"մարդիկ":["մարդ","İsim","insanlar","people"],"կարծում":["կարծել","Fiil","düşünmek; inanmak","think; believe"],"են":["լինել","Yardımcı fiil","-dırlar; (geniş zaman yardımcı fiili)","are"],"որ":["որ","Bağlaç","ki","that"],"օճառը":["օճառ","İsim","sabun","soap"],"հայտնագործվել":["հայտնագործվել","Fiil","icat edilmek","be invented"],"է":["լինել","Yardımcı fiil","-dır; yardımcı fiil","is; has been"],"դեռևս":["դեռևս","Zarf","henüz; daha o tarihte","as early as; still"],"մ.թ.ա.":["մ.թ.ա.","Kısaltma","Milattan önce","BCE"],"2800":["2800","Sayı","2800","2800"],"թվականին":["թվական","İsim","yılında","in the year"],
+"Չնայած":["չնայած","Bağlaç / Edat","-e rağmen","although; even though"],"շատ":["շատ","Zarf / Sıfat","çok","very; much"],"հին":["հին","Sıfat","eski","old"],"այն":["դա","Zamir","o; onu","it; that"],"լայն":["լայն","Sıfat / Zarf","yaygın; geniş","wide; widespread"],"տարածում":["տարածում","İsim","yayılma; kullanım alanı","spread"],"գտավ":["գտնել","Fiil","buldu; kazandı (kalıp: yaygınlık kazandı)","found; gained"],"միայն":["միայն","Zarf","yalnızca","only"],"1600-ական":["1600-ական","Sıfat / Sayı","1600'lü","the 1600s"],"թվականներին":["թվական","İsim","yıllarda","in the years"],
+"Մինչև":["մինչև","Edat","-e kadar; öncesine kadar","until; before"],"թվականները":["թվական","İsim","yıllar","years"],"մարդկանց":["մարդ","İsim","insanların","people's"],"մեծ":["մեծ","Sıfat","büyük; çoğunluk","most; large"],"մասը":["մաս","İsim","kısmı","part"],"չէր":["լինել","Yardımcı fiil","değildi; -mıyordu","was not"],"կարողանում":["կարողանալ","Fiil","-ebilmek; başarabilmek","be able to"],"օճառ":["օճառ","İsim","sabun","soap"],"գնել":["գնել","Fiil","satın almak","buy"],"քանի":["քանի","Bağlaç unsuru","çünkü (քանի որ yapısında)","since (in քանի որ)"],"չափազանց":["չափազանց","Zarf","aşırı; son derece","too; extremely"],"թանկ":["թանկ","Sıfat","pahalı","expensive"],"էր":["լինել","Yardımcı fiil","idi","was"],
+"Շատ":["շատ","Zarf / Sıfat","çok","many"],"հիվանդանում":["հիվանդանալ","Fiil","hastalanmak","get sick"],"որովհետև":["որովհետև","Bağlaç","çünkü","because"],"օճառով":["օճառ","İsim","sabunla","with soap"],"չէին":["լինել","Yardımcı fiil","değillerdi; yapmıyorlardı","were not; did not"],"մաքրում":["մաքրել","Fiil","temizlemek","clean"],"լվանում":["լվանալ","Fiil","yıkanmak; yıkamak","wash"],"իրենց":["իրենք","Dönüşlülük zamiri","kendilerini; kendi","themselves; their"],"մարմինը":["մարմին","İsim","vücudu","body"],
+"Այժմ":["այժմ","Zarf","şimdi; artık","now"],"էժան":["էժան","Sıfat","ucuz","cheap"],"և":["և","Bağlaç","ve","and"],"հեշտ":["հեշտ","Sıfat / Zarf","kolay","easy"],"պատրաստել":["պատրաստել","Fiil","hazırlamak; yapmak","make"],"պատրաստվում":["պատրաստվել","Fiil","üretilmek; hazırlanmak","be made; be prepared"],"գործարաններում":["գործարան","İsim","fabrikalarda","in factories"],
+"Մարդիկ":["մարդ","İsim","insanlar","people"],"այլևս":["այլևս","Zarf","artık; bundan böyle","no longer; anymore"],"ստիպված":["ստիպված","Sıfat / Zarf","mecbur; zorunda","forced; obliged"],"չեն":["լինել","Yardımcı fiil","değiller; yapmıyorlar","are not; do not"],"եռացնել":["եռացնել","Fiil","kaynatmak","boil"],"սեփական":["սեփական","Sıfat","kendi; öz","own"],"պատրաստելու":["պատրաստել","Fiil (amaç biçimi)","hazırlamak için","to make"],"համար":["համար","Edat","için; amacıyla","for; in order to"],
+"Նրանք":["նրանք","Zamir","onlar","they"],"կարող":["կարող","Sıfat / yüklem unsuru","muktedir; yapabilir","able"],"պարզապես":["պարզապես","Zarf","basitçe; sadece","simply; just"],"խանութից":["խանութ","İsim","mağazadan","from the store"]
+};
+
+const questions = [
+{d:"hy",q:"կենդանական",a:["hayvansal","bitkisel","kimyasal","doğal"],c:0,l:"կենդանական",tr:"hayvansal",en:"animal",ex:"Օճառի վաղ տեսակները պատրաստում էին կենդանական ճարպերից։",tx:"Sabunun eski türleri hayvansal yağlardan yapılırdı."},
+{d:"tr",q:"varlık; mevcudiyet",a:["գոյություն","տարածում","տեսակ","մաս"],c:0,l:"գոյություն",tr:"varlık; mevcudiyet",en:"existence",ex:"Օճառը գոյություն ունի հազարավոր տարիներ։",tx:"Sabun binlerce yıldır vardır."},
+{d:"hy",q:"վերածվել",a:["satın almak","dönüşmek","temizlemek","icat edilmek"],c:1,l:"վերածվել",tr:"dönüşmek",en:"turn into",ex:"Դրանք վերածվում էին օճառի։",tx:"Onlar sabuna dönüşüyordu."},
+{d:"tr",q:"icat edilmek",a:["պատրաստել","հայտնագործվել","եռացնել","մաքրել"],c:1,l:"հայտնագործվել",tr:"icat edilmek",en:"be invented",ex:"Օճառը հայտնագործվել է դեռևս մ.թ.ա. 2800 թվականին։",tx:"Sabun daha MÖ 2800 yılında icat edilmiştir."},
+{d:"hy",q:"Չնայած",a:["çünkü","yalnızca","-e rağmen","-e kadar"],c:2,l:"չնայած",tr:"-e rağmen",en:"although; even though",ex:"Չնայած օճառը շատ հին է, այն լայն տարածում գտավ միայն 1600-ական թվականներին։",tx:"Sabun çok eski olmasına rağmen, ancak 1600'lü yıllarda yaygınlaştı."},
+{d:"tr",q:"yayılma; yaygınlık",a:["գոյություն","տարածում","ճարպ","մարմին"],c:1,l:"տարածում",tr:"yayılma; yaygınlık",en:"spread",ex:"Այն լայն տարածում գտավ միայն 1600-ական թվականներին։",tx:"Yalnızca 1600'lü yıllarda yaygınlık kazandı."},
+{d:"hy",q:"չափազանց",a:["kolayca","aşırı; son derece","artık","erken"],c:1,l:"չափազանց",tr:"aşırı; son derece",en:"too; extremely",ex:"Այն չափազանց թանկ էր։",tx:"O çok pahalıydı."},
+{d:"tr",q:"satın almak",a:["գնել","գտնել","եռացնել","ունենալ"],c:0,l:"գնել",tr:"satın almak",en:"buy",ex:"Մարդկանց մեծ մասը չէր կարողանում օճառ գնել։",tx:"İnsanların çoğu sabun satın alamıyordu."},
+{d:"hy",q:"հիվանդանալ",a:["dönüşmek","hastalanmak","hazırlamak","inanmak"],c:1,l:"հիվանդանալ",tr:"hastalanmak",en:"get sick",ex:"Շատ մարդիկ հիվանդանում էին։",tx:"Birçok insan hastalanıyordu."},
+{d:"tr",q:"temizlemek",a:["կարծել","մաքրել","պատրաստվել","վերածվել"],c:1,l:"մաքրել",tr:"temizlemek",en:"clean",ex:"Նրանք օճառով չէին լվանում իրենց։",tx:"Vücutlarını sabunla temizlemiyorlardı."},
+{d:"hy",q:"այլևս",a:["şimdi","artık; bundan böyle","bazı","binlerce"],c:1,l:"այլևս",tr:"artık; bundan böyle",en:"no longer; anymore",ex:"Մարդիկ այլևս ստիպված չեն կենդանական ճարպերը եռացնել։",tx:"İnsanlar artık hayvansal yağları kaynatmak zorunda değiller."},
+{d:"tr",q:"mecbur; zorunda",a:["հեշտ","սեփական","ստիպված","հին"],c:2,l:"ստիպված",tr:"mecbur; zorunda",en:"forced; obliged",ex:"Մարդիկ այլևս ստիպված չեն կենդանական ճարպերը եռացնել։",tx:"İnsanlar artık hayvansal yağları kaynatmak zorunda değiller."},
+{d:"hy",q:"գործարան",a:["mağaza","fabrika","vücut","yağ"],c:1,l:"գործարան",tr:"fabrika",en:"factory",ex:"Օճառի մեծ մասը պատրաստվում է գործարաններում։",tx:"Sabunun büyük bölümü fabrikalarda üretilir."},
+{d:"tr",q:"kendi; öz",a:["հեշտ","սեփական","վաղ","լայն"],c:1,l:"սեփական",tr:"kendi; öz",en:"own",ex:"Սեփական օճառը պատրաստելու համար։",tx:"Kendi sabununu hazırlamak için."},
+{d:"hy",q:"պարզապես",a:["özellikle","basitçe; sadece","aşırı","henüz"],c:1,l:"պարզապես",tr:"basitçe; sadece",en:"simply; just",ex:"Նրանք կարող են պարզապես այն գնել խանութից։",tx:"Onu mağazadan sadece satın alabilirler."},
+{d:"tr",q:"üretmek; hazırlamak",a:["պատրաստել","գտնել","հիվանդանալ","ունենալ"],c:0,l:"պատրաստել",tr:"üretmek; hazırlamak",en:"make; prepare",ex:"Այժմ օճառը էժան է և հեշտ է պատրաստել։",tx:"Artık sabun ucuzdur ve hazırlanması kolaydır."}
+];
+let pool=[],index=0,score=0,answered=false,fontSize=24;
+function showTab(which){document.getElementById('readingSection').classList.toggle('hidden',which!=='reading');document.getElementById('testSection').classList.toggle('hidden',which!=='test');document.getElementById('readTab').classList.toggle('active',which==='reading');document.getElementById('testTab').classList.toggle('active',which==='test');closePop();window.scrollTo({top:0,behavior:'smooth'});}
+function changeFont(n){fontSize=Math.max(19.2,Math.min(36,fontSize+n*0.24));document.getElementById('armenianText').style.fontSize=fontSize+'px';document.getElementById('fontValue').textContent=Math.round(fontSize/24*100)+'%';}
+function openPop(el){const w=el.dataset.w, data=lex[w];if(!data)return;document.getElementById('popWord').textContent=w;document.getElementById('popLemma').textContent=data[0];document.getElementById('popType').textContent=data[1];document.getElementById('popTr').textContent=data[2];document.getElementById('popEn').textContent=data[3];const pop=document.getElementById('popover');pop.style.display='block';const r=el.getBoundingClientRect(),pw=Math.min(340,innerWidth-24),ph=pop.offsetHeight;let left=Math.min(Math.max(12,r.left),innerWidth-pw-12);let top=r.bottom+8;if(top+ph>innerHeight-12)top=r.top-ph-8;if(top<12)top=Math.min(innerHeight-ph-12,Math.max(12,r.top+8));pop.style.left=left+'px';pop.style.top=top+'px';}
+function closePop(){document.getElementById('popover').style.display='none';}
+document.getElementById('armenianText').addEventListener('click',e=>{const w=e.target.closest('.word');if(w)openPop(w);});
+document.getElementById('armenianText').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('word')){e.preventDefault();openPop(e.target);}});
+document.addEventListener('click',e=>{if(!e.target.closest('.word')&&!e.target.closest('#popover'))closePop();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop();});
+window.addEventListener('scroll',closePop,{passive:true});
+function startTest(){const mode=document.getElementById('mode').value;pool=questions.filter(q=>mode==='all'||q.d===mode).map(q=>({...q}));if(mode==='all')pool.sort(()=>Math.random()-.5);index=0;score=0;document.getElementById('quizArea').classList.remove('hidden');document.getElementById('resultArea').classList.add('hidden');renderQuestion();}
+function renderQuestion(){answered=false;const q=pool[index];document.getElementById('counter').textContent=`Soru ${index+1} / ${pool.length}`;document.getElementById('score').textContent=`Skor: ${score}`;document.getElementById('progress').style.width=(index/pool.length*100)+'%';document.getElementById('direction').textContent=q.d==='hy'?'ERMENİCE → TÜRKÇE':'TÜRKÇE → ERMENİCE';const question=document.getElementById('question');question.textContent=q.q;question.className='text-xl sm:text-2xl font-bold mb-5 '+(q.d==='hy'?'hy':'');const opts=document.getElementById('options');opts.innerHTML='';q.a.forEach((a,i)=>{const b=document.createElement('button');b.className='choice '+(q.d==='tr'?'hy':'');b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>answer(i);opts.appendChild(b);});document.getElementById('feedback').classList.add('hidden');document.getElementById('nextBtn').classList.add('hidden');}
+function answer(selected){if(answered)return;answered=true;const q=pool[index];if(selected===q.c)score++;[...document.getElementById('options').children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});document.getElementById('score').textContent=`Skor: ${score}`;const f=document.getElementById('feedback');f.innerHTML=`<div class="font-bold ${selected===q.c?'text-green-400':'text-red-400'} mb-3">${selected===q.c?'Doğru cevap!':'Yanlış cevap.'}</div><div class="hy text-2xl font-bold text-yellow-300 mb-2">${q.l}</div><div class="text-sm space-y-1"><p><b>Türkçe:</b> ${q.tr}</p><p><b>İngilizce:</b> ${q.en}</p><p class="pt-2"><b class="text-yellow-300">Metinden örnek:</b></p><p class="hy text-lg leading-relaxed">${q.ex}</p><p class="text-slate-300">${q.tx}</p></div>`;f.classList.remove('hidden');const next=document.getElementById('nextBtn');next.textContent=index===pool.length-1?'Sonuçları gör →':'Sonraki soru →';next.classList.remove('hidden');}
+function nextQuestion(){index++;if(index>=pool.length){document.getElementById('quizArea').classList.add('hidden');document.getElementById('resultArea').classList.remove('hidden');document.getElementById('progress').style.width='100%';document.getElementById('finalScore').textContent=`${score} / ${pool.length}`;const pct=score/pool.length;document.getElementById('message').textContent=pct>=.85?'Mükemmel! Akademik kelime bilgin oldukça güçlü.':pct>=.65?'İyi sonuç. Yanlış yaptığın kelimeleri tekrar et.':'Bu kelimeleri metin içinde yeniden çalışmanı öneririm.';}else renderQuestion();}
+startTest();
+</script>
+</body>
+</html>
