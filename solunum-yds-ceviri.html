@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Շնչառություն | Doğu Ermenicesi YDS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter (TR/EN) & Noto Sans Armenian (HY fallback) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#0d1b2a',
+                            900: '#1b263b',
+                            800: '#1e293b',
+                            700: '#273549'
+                        },
+                        gold: {
+                            300: '#fde047',
+                            400: '#eab308',
+                            500: '#d4af37',
+                            600: '#b89428'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        armenian: ['Sylfaen', 'Noto Sans Armenian', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0d1b2a;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .hy-text {
+            font-family: 'Sylfaen', 'Noto Sans Armenian', serif;
+            line-height: 1.9;
+        }
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.25rem;
+            padding: 0 2px;
+            transition: background-color 0.15s ease, color 0.15s ease, text-decoration-color 0.15s ease;
+            text-decoration: underline;
+            text-decoration-color: transparent;
+            text-underline-offset: 4px;
+        }
+        .word-token:hover,
+        .word-token.active-word {
+            background-color: rgba(212, 175, 55, 0.22);
+            color: #fde047;
+            text-decoration-color: #d4af37;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d1b2a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.45);
+        }
+        /* Popover fade-in */
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(6px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .popover-animate {
+            animation: popIn 0.16s ease-out forwards;
+        }
+        /* Translation card reveal */
+        .translation-panel {
+            transition: max-height 0.28s ease, opacity 0.25s ease, margin-top 0.25s ease;
+            overflow: hidden;
+        }
+        .translation-panel.collapsed {
+            max-height: 0;
+            opacity: 0;
+            margin-top: 0;
+        }
+        .translation-panel.expanded {
+            max-height: 280px;
+            opacity: 1;
+            margin-top: 0.75rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-navy-950 text-slate-200 selection:bg-gold-500/30 selection:text-gold-400">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md border-b border-gold-500/30 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-navy-950 font-bold text-lg shadow-md hy-text shrink-0">
+                        Շ
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold text-gold-400 tracking-wide truncate">Doğu Ermenicesi YDS</h1>
+                        <p class="text-xs text-slate-400 truncate hy-text">Շնչառություն</p>
+                    </div>
+                </div>
+
+                <!-- 5-Tab Navigation -->
+                <nav class="flex bg-navy-950/80 p-1 rounded-xl border border-slate-700/60 w-full xl:w-auto overflow-x-auto gap-1">
+                    <button id="tab-reading" onclick="switchTab('reading')"
+                        class="flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-gold-500 text-navy-950 shadow">
+                        Doğu Ermenicesi Okuma
+                    </button>
+                    <button id="tab-translation" onclick="switchTab('translation')"
+                        class="flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-gold-400">
+                        Türkçe Tercüme
+                    </button>
+                    <button id="tab-dictionary" onclick="switchTab('dictionary')"
+                        class="flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-gold-400">
+                        Sözlük
+                    </button>
+                    <button id="tab-quiz" onclick="switchTab('quiz')"
+                        class="flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-gold-400">
+                        Akademik Kelime Testi
+                    </button>
+                    <button id="tab-practice" onclick="switchTab('practice')"
+                        class="flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-gold-400">
+                        Çeviri Pratiği
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ============================================================ -->
+        <!-- TAB 1: Doğu Ermenicesi Okuma                                 -->
+        <!-- ============================================================ -->
+        <section id="section-reading" class="space-y-8">
+            <!-- Control Bar (Font Size + Hint) -->
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-navy-900 border border-slate-700/70 rounded-xl px-4 py-3 shadow-md">
+                <p class="text-xs sm:text-sm text-slate-300 flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-gold-400 shrink-0"></span>
+                    Yalın halini, türünü ve anlamını görmek için herhangi bir Ermenice kelimeye tıklayın.
+                </p>
+                <div class="flex items-center gap-2 bg-navy-950 px-2.5 py-1.5 rounded-lg border border-gold-500/30">
+                    <span class="text-xs text-slate-400 mr-1 hidden sm:inline">Yazı Boyutu:</span>
+                    <button id="font-dec" onclick="adjustFontSize(-10)"
+                        class="w-8 h-8 rounded-md bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-gold-400 font-bold text-sm transition-colors flex items-center justify-center"
+                        title="Yazı boyutunu küçült">
+                        A-
+                    </button>
+                    <span id="font-size-label" class="text-xs font-semibold text-gold-400 w-10 text-center">100%</span>
+                    <button id="font-inc" onclick="adjustFontSize(10)"
+                        class="w-8 h-8 rounded-md bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-gold-400 font-bold text-sm transition-colors flex items-center justify-center"
+                        title="Yazı boyutunu büyüt">
+                        A+
+                    </button>
+                </div>
+            </div>
+
+            <!-- Eastern Armenian Reading Passage Container -->
+            <article class="bg-navy-900 border border-gold-500/25 rounded-2xl p-6 sm:p-10 shadow-xl">
+                <div id="reading-content" class="hy-text space-y-6 text-slate-100" style="font-size: 100%;">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </article>
+
+            <!-- Kısa YDS Hap Bilgileri Section -->
+            <section class="space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="h-px flex-1 bg-gradient-to-r from-transparent via-gold-500/40 to-transparent"></div>
+                    <h2 class="text-lg sm:text-xl font-bold text-gold-400 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Kısa YDS Hap Bilgileri
+                    </h2>
+                    <div class="h-px flex-1 bg-gradient-to-r from-transparent via-gold-500/40 to-transparent"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Card 1 -->
+                    <div class="bg-navy-900/90 border border-gold-500/40 rounded-xl p-5 shadow-md hover:border-gold-400 transition-colors">
+                        <h3 class="text-sm font-bold text-gold-400 uppercase tracking-wider mb-3">1. Bağlaçlar ve Geçiş İfadeleri</h3>
+                        <ul class="space-y-2 text-sm text-slate-200">
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">բացի այդ</span> — ayrıca, bunun yanı sıra <span class="text-slate-400">(in addition)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">որովհետև</span> — çünkü <span class="text-slate-400">(because)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">երբ</span> — -dığında <span class="text-slate-400">(when)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">եթե</span> — eğer <span class="text-slate-400">(if)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">ինչը</span> — ki bu, bu durum <span class="text-slate-400">(which)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">ավելի քան</span> — -den fazla <span class="text-slate-400">(more than)</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-navy-900/90 border border-gold-500/40 rounded-xl p-5 shadow-md hover:border-gold-400 transition-colors">
+                        <h3 class="text-sm font-bold text-gold-400 uppercase tracking-wider mb-3">2. Kalıplaşmış İfadeler ve Tamlamalar</h3>
+                        <ul class="space-y-2 text-sm text-slate-200">
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">գազերի փոխանակություն</span> — gaz değişimi <span class="text-slate-400">(gas exchange)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">ազատվել ավելորդ ...-ից</span> — fazla ...-den kurtulmak <span class="text-slate-400">(get rid of excess)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">մարմնի մեջ մտցնել</span> — vücuda sokmak / almak <span class="text-slate-400">(bring into the body)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">մարմնից դուրս հանել</span> — vücuttan dışarı çıkarmak <span class="text-slate-400">(remove from the body)</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-navy-900/90 border border-gold-500/40 rounded-xl p-5 shadow-md hover:border-gold-400 transition-colors">
+                        <h3 class="text-sm font-bold text-gold-400 uppercase tracking-wider mb-3">3. Edilgen Çatı (Passive Voice)</h3>
+                        <ul class="space-y-2 text-sm text-slate-200">
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">կոչվում է</span> — adlandırılır / denir <span class="text-slate-400">(is called)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">կարող է դուրս շնչվել</span> — dışarı solunabilir / verilebilir <span class="text-slate-400">(can be breathed out)</span></li>
+                            <li class="text-xs text-slate-400 pt-1">Doğu Ermenicesinde <span class="hy-text text-gold-300">-վել</span> eki fiile edilgen/dönüşlü anlam kazandırır (<span class="hy-text text-gold-300">կոչել → կոչվել, շնչել → շնչվել</span>).</li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="bg-navy-900/90 border border-gold-500/40 rounded-xl p-5 shadow-md hover:border-gold-400 transition-colors">
+                        <h3 class="text-sm font-bold text-gold-400 uppercase tracking-wider mb-3">4. Akademik Terimler ve Çeldiriciler</h3>
+                        <ul class="space-y-2 text-sm text-slate-200">
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">թթվածին</span> — oksijen <span class="text-slate-400">(oxygen)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">ածխաթթու գազ</span> — karbondioksit <span class="text-slate-400">(carbon dioxide)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">գոյատևել</span> — hayatta kalmak <span class="text-slate-400">(survive)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">թունավոր</span> — zehirli <span class="text-slate-400">(toxic / poisonous)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">արտադրել</span> — üretmek <span class="text-slate-400">(produce)</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="bg-navy-900/90 border border-gold-500/40 rounded-xl p-5 shadow-md hover:border-gold-400 transition-colors">
+                        <h3 class="text-sm font-bold text-gold-400 uppercase tracking-wider mb-3">5. Amaç ve Gereklilik Yapıları</h3>
+                        <ul class="space-y-2 text-sm text-slate-200">
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">գոյատևելու համար</span> — hayatta kalmak için <span class="text-slate-400">(in order to survive)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">պետք է ազատվել</span> — kurtulması gerekir <span class="text-slate-400">(needs to get rid of)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">միակ ճանապարհը</span> — tek yol <span class="text-slate-400">(the only way)</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 6 -->
+                    <div class="bg-navy-900/90 border border-gold-500/40 rounded-xl p-5 shadow-md hover:border-gold-400 transition-colors">
+                        <h3 class="text-sm font-bold text-gold-400 uppercase tracking-wider mb-3">6. Yer ve Miktar Edatları</h3>
+                        <ul class="space-y-2 text-sm text-slate-200">
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">-ի մեջ</span> — içinde / içine <span class="text-slate-400">(in / into)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">մի օրվա ընթացքում</span> — bir gün boyunca / içinde <span class="text-slate-400">(during one day)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">չափից շատ</span> — aşırı fazla <span class="text-slate-400">(too much / excessive)</span></li>
+                            <li><span class="hy-text font-semibold text-gold-300 text-base">մոտ 18 անգամ</span> — yaklaşık 18 kez <span class="text-slate-400">(about 18 times)</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 2: Türkçe Tercüme (Cümle Cümle Çeviri Pratiği)           -->
+        <!-- ============================================================ -->
+        <section id="section-translation" class="hidden space-y-6">
+            <div class="bg-navy-900 border border-slate-700/70 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-md">
+                <div>
+                    <h2 class="text-lg font-bold text-gold-400">Cümle Cümle Çeviri Pratiği</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Önce cümleyi zihninizde çevirin, ardından kontrol etmek için "Tercümeyi Gör" butonuna tıklayın.</p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="toggleAllTranslations(true)"
+                        class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gold-500 hover:bg-gold-400 text-navy-950 transition-colors shadow">
+                        Tümünü Göster
+                    </button>
+                    <button onclick="toggleAllTranslations(false)"
+                        class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 transition-colors">
+                        Tümünü Gizle
+                    </button>
+                </div>
+            </div>
+
+            <div id="translation-cards" class="space-y-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 3: Sözlük (Yalın / Mastar Haller + Arama & Filtre)       -->
+        <!-- ============================================================ -->
+        <section id="section-dictionary" class="hidden space-y-6">
+            <div class="bg-navy-900 border border-slate-700/70 rounded-xl p-4 sm:p-5 space-y-4 shadow-md">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-gold-400">Metin Sözlüğü (Yalın / Mastar Haller)</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Metinde geçen tüm kelimelerin tekrarsız yalın (lemma) halleri</p>
+                    </div>
+                    <span id="dict-count-badge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-gold-500/15 text-gold-400 border border-gold-500/30">
+                        0 Kelime
+                    </span>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <input id="dict-search" type="text" oninput="renderDictionaryTable()"
+                            placeholder="Ermenice, Türkçe veya İngilizce kelime ara..."
+                            class="w-full bg-navy-950 border border-slate-700 focus:border-gold-500 rounded-xl px-4 py-2.5 pl-10 text-sm text-slate-100 placeholder-slate-500 outline-none transition-colors">
+                        <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+                        </svg>
+                    </div>
+                    <div id="dict-filters" class="flex flex-wrap gap-1.5">
+                        <button onclick="setDictFilter('Tümü')" data-filter="Tümü" class="dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950">Tümü</button>
+                        <button onclick="setDictFilter('İsim')" data-filter="İsim" class="dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-navy-800 text-slate-300 border border-slate-700 hover:text-gold-400">İsim</button>
+                        <button onclick="setDictFilter('Fiil')" data-filter="Fiil" class="dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-navy-800 text-slate-300 border border-slate-700 hover:text-gold-400">Fiil</button>
+                        <button onclick="setDictFilter('Sıfat')" data-filter="Sıfat" class="dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-navy-800 text-slate-300 border border-slate-700 hover:text-gold-400">Sıfat</button>
+                        <button onclick="setDictFilter('Zarf')" data-filter="Zarf" class="dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-navy-800 text-slate-300 border border-slate-700 hover:text-gold-400">Zarf</button>
+                        <button onclick="setDictFilter('Bağlaç/Edat')" data-filter="Bağlaç/Edat" class="dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-navy-800 text-slate-300 border border-slate-700 hover:text-gold-400">Bağlaç/Edat</button>
+                        <button onclick="setDictFilter('Zamir/Sayı')" data-filter="Zamir/Sayı" class="dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-navy-800 text-slate-300 border border-slate-700 hover:text-gold-400">Zamir/Sayı</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-navy-900 border border-gold-500/25 rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-navy-950/90 border-b border-gold-500/30 text-xs uppercase tracking-wider text-gold-400">
+                                <th class="py-3.5 px-4 sm:px-6 font-bold">Yalın Hali (Ermenice)</th>
+                                <th class="py-3.5 px-4 font-bold">Sözcük Türü</th>
+                                <th class="py-3.5 px-4 font-bold">Türkçe Anlamı</th>
+                                <th class="py-3.5 px-4 sm:px-6 font-bold">İngilizce Anlamı</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dict-table-body" class="divide-y divide-slate-800/80 text-sm">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 4: Akademik Kelime Testi (20 Soru, Çift Yönlü)           -->
+        <!-- ============================================================ -->
+        <section id="section-quiz" class="hidden space-y-6">
+            <div class="bg-navy-900 border border-slate-700/70 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-md">
+                <div>
+                    <h2 class="text-base font-bold text-gold-400">Çift Yönlü Akademik Kelime Testi</h2>
+                    <p class="text-xs text-slate-400">Metinden seçilen en önemli 20 kelime</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setQuizMode('mixed')" id="mode-mixed"
+                        class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-gold-500 text-navy-950 shadow">
+                        Tümü (Karışık)
+                    </button>
+                    <button onclick="setQuizMode('hy-tr')" id="mode-hy-tr"
+                        class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-navy-800 text-slate-300 hover:text-gold-400 border border-slate-700">
+                        HY → TR
+                    </button>
+                    <button onclick="setQuizMode('tr-hy')" id="mode-tr-hy"
+                        class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-navy-800 text-slate-300 hover:text-gold-400 border border-slate-700">
+                        TR → HY
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Quiz Container -->
+            <div id="quiz-active" class="bg-navy-900 border border-gold-500/30 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <span id="quiz-counter" class="font-semibold text-slate-300">Soru 1 / 20</span>
+                        <span id="quiz-score" class="font-bold text-gold-400">Skor: 0</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden border border-slate-700/60">
+                        <div id="quiz-progress" class="h-full bg-gradient-to-r from-gold-500 to-gold-400 transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="bg-navy-950/70 border border-slate-700/60 rounded-xl p-6 text-center space-y-2">
+                    <span id="quiz-direction-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-gold-500/15 text-gold-400 border border-gold-500/30">
+                        HY → TR
+                    </span>
+                    <div id="quiz-question-text" class="text-2xl sm:text-3xl font-bold text-slate-100 pt-2"></div>
+                    <p id="quiz-question-sub" class="text-xs text-slate-400">Uygun karşılığı seçiniz</p>
+                </div>
+
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                <div id="quiz-feedback" class="hidden rounded-xl p-5 border space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span id="fb-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase"></span>
+                            <span id="fb-lemma" class="hy-text text-xl font-bold text-gold-400"></span>
+                        </div>
+                        <span id="fb-meanings" class="text-sm text-slate-200 font-medium"></span>
+                    </div>
+                    <div class="bg-navy-950/80 rounded-lg p-3.5 border border-slate-700/60 space-y-1.5">
+                        <p class="text-[11px] uppercase tracking-wider text-gold-400/90 font-semibold">Metinden Örnek Cümle</p>
+                        <p id="fb-example-hy" class="hy-text text-base text-slate-100 leading-relaxed"></p>
+                        <p id="fb-example-tr" class="text-xs sm:text-sm text-slate-400 italic"></p>
+                    </div>
+                    <div class="flex justify-end pt-1">
+                        <button id="quiz-next-btn" onclick="nextQuestion()"
+                            class="px-6 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition-colors shadow-md">
+                            Sonraki Soru →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- End Screen -->
+            <div id="quiz-end" class="hidden bg-navy-900 border border-gold-500/40 rounded-2xl p-8 sm:p-12 text-center shadow-xl space-y-6">
+                <div class="w-16 h-16 mx-auto rounded-full bg-gold-500/20 border-2 border-gold-400 flex items-center justify-center text-3xl">
+                    🏆
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-2xl sm:text-3xl font-bold text-gold-400">Test Tamamlandı!</h3>
+                    <p id="quiz-end-message" class="text-slate-300 text-sm sm:text-base max-w-md mx-auto"></p>
+                </div>
+                <div class="inline-block bg-navy-950 border border-gold-500/30 rounded-2xl px-8 py-4">
+                    <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Toplam Skor</p>
+                    <p id="quiz-final-score" class="text-4xl font-bold text-gold-400">0 / 20</p>
+                    <p id="quiz-final-percent" class="text-xs text-slate-400 mt-1">%0 Başarı</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button onclick="startQuiz()"
+                        class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition-colors shadow-lg">
+                        Testi Yeniden Başlat
+                    </button>
+                    <button onclick="switchTab('reading')"
+                        class="px-6 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 font-semibold text-sm transition-colors">
+                        Metne Dön
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 5: Çeviri Pratiği (Tercüme Atölyesi)                     -->
+        <!-- ============================================================ -->
+        <section id="section-practice" class="hidden space-y-6">
+            <div class="bg-navy-900 border border-slate-700/70 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-md">
+                <div>
+                    <h2 class="text-lg font-bold text-gold-400">Çeviri Pratiği (Tercüme Atölyesi)</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Ermenice cümleyi Türkçeye çevirin; sistem anahtar kavram ve eş anlam eşleştirmesiyle 0–100 arası puanlasın.</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="changePracticeSentence(-1)"
+                        class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 transition-colors">
+                        ← Önceki
+                    </button>
+                    <span id="practice-counter" class="text-xs sm:text-sm font-bold text-gold-400 px-2">1 / 19</span>
+                    <button onclick="changePracticeSentence(1)"
+                        class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 transition-colors">
+                        Sonraki →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sentence Selector Pills -->
+            <div class="bg-navy-900/70 border border-slate-800 rounded-xl p-3">
+                <div id="practice-pills" class="flex flex-wrap gap-1.5 justify-center sm:justify-start">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Active Practice Card -->
+            <div class="bg-navy-900 border border-gold-500/30 rounded-2xl p-6 sm:p-8 shadow-xl space-y-5">
+                <div class="bg-navy-950/80 border border-slate-700/70 rounded-xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-[11px] uppercase tracking-wider text-gold-400 font-semibold">Çevrilecek Doğu Ermenicesi Cümle</span>
+                        <button onclick="togglePracticeHint()"
+                            class="text-xs font-semibold text-gold-300 hover:text-gold-400 underline underline-offset-4">
+                            İpucu Göster / Gizle
+                        </button>
+                    </div>
+                    <p id="practice-hy-sentence" class="hy-text text-xl sm:text-2xl text-slate-100 leading-relaxed"></p>
+                    <div id="practice-hint-box" class="hidden mt-3 pt-3 border-t border-slate-800">
+                        <p class="text-xs text-slate-400 mb-1.5">Bu cümlede arayacağımız anahtar kavramlar:</p>
+                        <div id="practice-hint-chips" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="practice-input" class="block text-sm font-semibold text-slate-300">Türkçe Çeviriniz</label>
+                    <textarea id="practice-input" rows="3"
+                        placeholder="Yukarıdaki cümlenin Türkçe çevirisini buraya yazın..."
+                        class="w-full bg-navy-950 border border-slate-700 focus:border-gold-500 rounded-xl p-4 text-sm sm:text-base text-slate-100 placeholder-slate-500 outline-none transition-colors resize-y"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="clearPracticeInput()"
+                        class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 border border-slate-600 text-sm font-semibold transition-colors">
+                        Temizle
+                    </button>
+                    <button onclick="evaluateTranslation()"
+                        class="px-6 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition-colors shadow-lg">
+                        Kontrol Et ve Puanla
+                    </button>
+                </div>
+
+                <!-- Evaluation Result Panel -->
+                <div id="practice-result" class="hidden space-y-4 pt-4 border-t border-slate-700/80">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-navy-950/90 border border-slate-700 rounded-xl p-5">
+                        <div class="space-y-1">
+                            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Değerlendirme Sonucu</span>
+                            <p id="practice-eval-msg" class="text-sm sm:text-base font-medium text-slate-200"></p>
+                        </div>
+                        <div id="practice-score-badge" class="shrink-0 w-24 h-24 rounded-2xl border-2 flex flex-col items-center justify-center">
+                            <span id="practice-score-num" class="text-3xl font-bold leading-none">0</span>
+                            <span class="text-[11px] uppercase tracking-wider opacity-80 mt-1">Puan</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-navy-950/70 border border-slate-700/60 rounded-xl p-4">
+                            <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Senin Çevirin</span>
+                            <p id="practice-user-out" class="text-sm text-slate-200 leading-relaxed"></p>
+                        </div>
+                        <div class="bg-navy-950/70 border border-gold-500/40 rounded-xl p-4">
+                            <span class="block text-[11px] uppercase tracking-wider text-gold-400 font-semibold mb-1.5">Referans (Örnek) Çeviri</span>
+                            <p id="practice-ref-out" class="text-sm text-slate-100 leading-relaxed font-medium"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-4 space-y-2">
+                            <span class="block text-xs font-bold text-emerald-400">Yakalanan Anahtar Kelimeler</span>
+                            <div id="practice-caught" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div class="bg-rose-950/30 border border-rose-500/40 rounded-xl p-4 space-y-2">
+                            <span class="block text-xs font-bold text-rose-400">Eksik / Gözden Kaçan Kavramlar</span>
+                            <div id="practice-missed" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+        Doğu Ermenicesi (Արևելահայերեն) YDS Akademik Çalışma Platformu
+    </footer>
+
+    <!-- Word Popover (Baloncuk) -->
+    <div id="word-popover" class="hidden fixed z-50 w-72 max-w-[90vw] bg-navy-800 border border-gold-500/70 rounded-xl shadow-2xl p-4 popover-animate">
+        <div class="flex items-start justify-between gap-2 pb-2 mb-2 border-b border-slate-700">
+            <div>
+                <div id="pop-lemma" class="hy-text text-xl font-bold text-gold-400 leading-tight"></div>
+                <span id="pop-pos" class="inline-block mt-1 px-2 py-0.5 rounded bg-navy-950 text-gold-300 text-[11px] font-semibold border border-gold-500/30"></span>
+            </div>
+            <button onclick="closePopover()" class="text-slate-400 hover:text-gold-400 text-xl leading-none px-1" aria-label="Kapat">×</button>
+        </div>
+        <div class="space-y-1.5 text-sm">
+            <div>
+                <span class="text-slate-400 text-xs block">Türkçe Anlamı</span>
+                <span id="pop-tr" class="text-slate-100 font-medium"></span>
+            </div>
+            <div>
+                <span class="text-slate-400 text-xs block">İngilizce Anlamı</span>
+                <span id="pop-en" class="text-slate-300"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. EXACT EASTERN ARMENIAN READING TEXT & TRANSLATIONS
+        // ============================================================
+        const TITLE_HY = "Շնչառություն";
+        const TITLE_TR = "Solunum";
+
+        const SENTENCES = [
+            {
+                id: 1,
+                hy: "Շնչառությունը օդի շարժումն է թոքերի մեջ և դուրս։",
+                tr: "Solunum, havanın akciğerlerin içine ve dışına hareketidir.",
+                keywords: [
+                    { label: "solunum", stems: ["solun", "nefes al"] },
+                    { label: "hava", stems: ["hava"] },
+                    { label: "hareket", stems: ["hareket"] },
+                    { label: "akciğer", stems: ["akciğer", "ciğer"] },
+                    { label: "iç / dış", stems: ["için", "dışın", "iç ve dış", "dışarı"] }
+                ]
+            },
+            {
+                id: 2,
+                hy: "Մեջ և դուրս գնացող օդը կոչվում է շունչ։",
+                tr: "İçeri ve dışarı giden havaya nefes denir.",
+                keywords: [
+                    { label: "içeri / dışarı", stems: ["içer", "dışar", "girip çık"] },
+                    { label: "hava", stems: ["hava"] },
+                    { label: "denir / adlandırılır", stems: ["denir", "adlandır", "çağrıl"] },
+                    { label: "nefes / soluk", stems: ["nefes", "soluk"] }
+                ]
+            },
+            {
+                id: 3,
+                hy: "Եթե մարդը չի կարողանում շնչել, նա կմահանա։",
+                tr: "Eğer bir insan nefes alamıyorsa ölür.",
+                keywords: [
+                    { label: "eğer / -sa", stems: ["eğer", "yosa", "mezse", "mazsa", "ırsa", "irse"] },
+                    { label: "insan / kişi", stems: ["insan", "kişi"] },
+                    { label: "nefes alamamak", stems: ["alam", "soluyam"] },
+                    { label: "ölür", stems: ["ölür", "ölecek", "hayatını kaybed"] }
+                ]
+            },
+            {
+                id: 4,
+                hy: "Շնչառությունը մարդկանց օգնում է անել երկու շատ կարևոր բան։",
+                tr: "Solunum, insanların çok önemli iki şey yapmasına yardımcı olur.",
+                keywords: [
+                    { label: "solunum", stems: ["solun", "nefes"] },
+                    { label: "insanlar", stems: ["insan"] },
+                    { label: "yardımcı olur", stems: ["yardım", "sağla"] },
+                    { label: "iki", stems: ["iki", "2"] },
+                    { label: "önemli", stems: ["önem"] }
+                ]
+            },
+            {
+                id: 5,
+                hy: "Նրանցից մեկը թթվածինը մարմնի մեջ մտցնելն է, որովհետև մարմնի յուրաքանչյուր մասին պետք է թթվածին՝ գոյատևելու համար։",
+                tr: "Bunlardan biri oksijeni vücuda almaktır, çünkü vücudun her bir parçasının hayatta kalmak için oksijene ihtiyacı vardır.",
+                keywords: [
+                    { label: "biri", stems: ["biri"] },
+                    { label: "oksijen", stems: ["oksijen"] },
+                    { label: "vücut", stems: ["vücut", "vücud", "beden"] },
+                    { label: "çünkü", stems: ["çünkü", "zaten", "nedeni"] },
+                    { label: "her parça", stems: ["her", "parça", "bölüm", "kısım"] },
+                    { label: "hayatta kalmak", stems: ["hayatta kal", "yaşa", "var ol"] }
+                ]
+            },
+            {
+                id: 6,
+                hy: "Մարդկանց միակ ճանապարհը թթվածին ստանալու համար շնչելն է։",
+                tr: "İnsanların oksijen almasının tek yolu nefes almaktır.",
+                keywords: [
+                    { label: "insanlar", stems: ["insan"] },
+                    { label: "tek yol", stems: ["tek yol", "yegane", "tek yöntem"] },
+                    { label: "oksijen", stems: ["oksijen"] },
+                    { label: "almak", stems: ["al", "edin", "temin"] },
+                    { label: "nefes almak / solumak", stems: ["nefes al", "solum"] }
+                ]
+            },
+            {
+                id: 7,
+                hy: "Մյուսը ածխաթթու գազը (CO2) մարմնից դուրս հանելն է։",
+                tr: "Diğeri ise karbondioksit gazını (CO2) vücuttan dışarı çıkarmaktır.",
+                keywords: [
+                    { label: "diğeri", stems: ["diğer", "öteki", "ikinci"] },
+                    { label: "karbondioksit", stems: ["karbondioksit", "co2"] },
+                    { label: "vücuttan", stems: ["vücut", "vücud", "beden"] },
+                    { label: "dışarı çıkarmak", stems: ["dışarı", "çıkar", "at"] }
+                ]
+            },
+            {
+                id: 8,
+                hy: "Երբ մարմինը էներգիա է արտադրում, ածխաթթու գազը մնում է։",
+                tr: "Vücut enerji ürettiğinde geriye karbondioksit gazı kalır.",
+                keywords: [
+                    { label: "vücut", stems: ["vücut", "vücud", "beden"] },
+                    { label: "enerji", stems: ["enerji"] },
+                    { label: "üretmek", stems: ["üret"] },
+                    { label: "karbondioksit", stems: ["karbondioksit", "co2"] },
+                    { label: "kalır", stems: ["kal"] }
+                ]
+            },
+            {
+                id: 9,
+                hy: "Մարմնին պետք է ազատվել ավելորդ ածխաթթու գազից, որովհետև դրա չափից շատը թունավոր է։",
+                tr: "Vücudun fazla karbondioksit gazından kurtulması gerekir, çünkü bunun aşırı fazlası zehirlidir.",
+                keywords: [
+                    { label: "kurtulmak", stems: ["kurtul", "atmak", "uzaklaştır"] },
+                    { label: "fazla / aşırı", stems: ["fazla", "aşırı", "gereğinden"] },
+                    { label: "karbondioksit", stems: ["karbondioksit", "co2"] },
+                    { label: "çünkü", stems: ["çünkü"] },
+                    { label: "zehirli", stems: ["zehir"] }
+                ]
+            },
+            {
+                id: 10,
+                hy: "Մարդկանց միակ ճանապարհը ածխաթթու գազից ազատվելու համար շնչելն է։",
+                tr: "İnsanların karbondioksit gazından kurtulmasının tek yolu nefes almaktır.",
+                keywords: [
+                    { label: "insanlar", stems: ["insan"] },
+                    { label: "tek yol", stems: ["tek yol", "yegane"] },
+                    { label: "karbondioksit", stems: ["karbondioksit", "co2"] },
+                    { label: "kurtulmak", stems: ["kurtul", "atmak"] },
+                    { label: "nefes almak", stems: ["nefes", "solum"] }
+                ]
+            },
+            {
+                id: 11,
+                hy: "Երբ մարդը շնչում է, նա օդ է մտցնում իր թոքերի մեջ։",
+                tr: "İnsan nefes aldığında akciğerlerine hava çeker.",
+                keywords: [
+                    { label: "insan", stems: ["insan", "kişi"] },
+                    { label: "nefes aldığında", stems: ["nefes", "solud"] },
+                    { label: "hava", stems: ["hava"] },
+                    { label: "akciğer", stems: ["akciğer", "ciğer"] }
+                ]
+            },
+            {
+                id: 12,
+                hy: "Օդի մեջ թթվածին կա։",
+                tr: "Havanın içinde oksijen vardır.",
+                keywords: [
+                    { label: "hava", stems: ["hava"] },
+                    { label: "oksijen", stems: ["oksijen"] },
+                    { label: "vardır", stems: ["var", "bulun", "mevcut"] }
+                ]
+            },
+            {
+                id: 13,
+                hy: "Թթվածինը թոքերից անցնում է մարդու արյան մեջ։",
+                tr: "Oksijen akciğerlerden insanın kanına geçer.",
+                keywords: [
+                    { label: "oksijen", stems: ["oksijen"] },
+                    { label: "akciğerlerden", stems: ["akciğer", "ciğer"] },
+                    { label: "geçer", stems: ["geç", "karış", "ulaş"] },
+                    { label: "kan", stems: ["kan"] }
+                ]
+            },
+            {
+                id: 14,
+                hy: "Երբ թթվածինը մտնում է արյան մեջ, ավելորդ ածխաթթու գազը դուրս է գալիս և մտնում է թոքերի մեջ։",
+                tr: "Oksijen kana girdiğinde, fazla karbondioksit gazı dışarı çıkar ve akciğerlere girer.",
+                keywords: [
+                    { label: "oksijen", stems: ["oksijen"] },
+                    { label: "kan", stems: ["kan"] },
+                    { label: "fazla", stems: ["fazla", "artık"] },
+                    { label: "karbondioksit", stems: ["karbondioksit", "co2"] },
+                    { label: "dışarı çıkar", stems: ["çık", "ayrıl"] },
+                    { label: "akciğer", stems: ["akciğer", "ciğer"] }
+                ]
+            },
+            {
+                id: 15,
+                hy: "Սա կոչվում է գազերի փոխանակություն՝ հիմնականում թթվածինն ու ածխաթթու գազը փոխում են իրենց տեղերը։",
+                tr: "Buna gaz değişimi denir; temelde oksijen ve karbondioksit gazı yerlerini değiştirir.",
+                keywords: [
+                    { label: "gaz değişimi", stems: ["gaz değiş", "gaz alışveriş"] },
+                    { label: "denir", stems: ["denir", "adlandır"] },
+                    { label: "temelde / esasen", stems: ["temel", "esas", "genel olarak"] },
+                    { label: "oksijen", stems: ["oksijen"] },
+                    { label: "karbondioksit", stems: ["karbondioksit", "co2"] },
+                    { label: "yer değiştirir", stems: ["yer", "değiş"] }
+                ]
+            },
+            {
+                id: 16,
+                hy: "Թթվածինը այժմ արյան մեջ է, որը կարող է այդ թթվածինը տանել մարմնի յուրաքանչյուր մաս։",
+                tr: "Oksijen artık kandadır ve kan bu oksijeni vücudun her bir parçasına taşıyabilir.",
+                keywords: [
+                    { label: "oksijen", stems: ["oksijen"] },
+                    { label: "artık / şimdi", stems: ["artık", "şimdi"] },
+                    { label: "kan", stems: ["kan"] },
+                    { label: "taşımak / götürmek", stems: ["taşı", "götür", "ulaştır"] },
+                    { label: "vücudun her parçası", stems: ["vücut", "vücud", "her", "parça", "bölüm"] }
+                ]
+            },
+            {
+                id: 17,
+                hy: "Բացի այդ, ածխաթթու գազը այժմ թոքերում է, որտեղից այն կարող է դուրս շնչվել։",
+                tr: "Ayrıca karbondioksit gazı artık akciğerlerdedir ve buradan dışarı verilebilir (solunabilir).",
+                keywords: [
+                    { label: "ayrıca / bunun yanı sıra", stems: ["ayrıca", "bunun yanı", "bununla birlikte"] },
+                    { label: "karbondioksit", stems: ["karbondioksit", "co2"] },
+                    { label: "artık / şimdi", stems: ["artık", "şimdi"] },
+                    { label: "akciğerlerde", stems: ["akciğer", "ciğer"] },
+                    { label: "dışarı verilebilir", stems: ["dışarı", "veril", "solun", "atıl"] }
+                ]
+            },
+            {
+                id: 18,
+                hy: "Մեծահասակները շնչում են մոտ 18 անգամ րոպեում, ինչը ավելի քան 25,000 անգամ է մի օրվա ընթացքում։",
+                tr: "Yetişkinler dakikada yaklaşık 18 kez nefes alırlar; bu da bir gün içinde 25.000'den fazla kez demektir.",
+                keywords: [
+                    { label: "yetişkinler", stems: ["yetişkin"] },
+                    { label: "dakika", stems: ["dakika"] },
+                    { label: "18", stems: ["18", "on sekiz"] },
+                    { label: "25.000'den fazla", stems: ["25", "fazla"] },
+                    { label: "bir gün", stems: ["gün", "günde"] }
+                ]
+            },
+            {
+                id: 19,
+                hy: "Երեխաները շնչում են ավելի արագ։",
+                tr: "Çocuklar daha hızlı nefes alırlar.",
+                keywords: [
+                    { label: "çocuklar", stems: ["çocuk"] },
+                    { label: "nefes alır", stems: ["nefes", "solur"] },
+                    { label: "daha hızlı", stems: ["hızlı", "çabuk", "sürat"] }
+                ]
+            }
+        ];
+
+        const READING_PARAGRAPHS = [
+            SENTENCES.slice(0, 4).map(s => s.hy),
+            SENTENCES.slice(4, 10).map(s => s.hy),
+            SENTENCES.slice(10, 17).map(s => s.hy),
+            SENTENCES.slice(17, 19).map(s => s.hy)
+        ];
+
+        // ============================================================
+        // 2. EXHAUSTIVE DICTIONARY (EVERY WORD IN TITLE & BODY)
+        // ============================================================
+        const DICT = {
+            "Շնչառություն": { lemma: "շնչառություն", pos: "İsim", tr: "solunum", en: "breathing / respiration" },
+            "Շնչառությունը": { lemma: "շնչառություն", pos: "İsim", tr: "solunum", en: "the breathing / respiration" },
+            "օդի": { lemma: "օդ", pos: "İsim", tr: "havanın", en: "of air" },
+            "Օդի": { lemma: "օդ", pos: "İsim", tr: "havanın", en: "of air" },
+            "օդը": { lemma: "օդ", pos: "İsim", tr: "hava", en: "the air" },
+            "օդ": { lemma: "օդ", pos: "İsim", tr: "hava", en: "air" },
+            "շարժումն": { lemma: "շարժում", pos: "İsim", tr: "hareketi", en: "the movement" },
+            "է": { lemma: "լինել", pos: "Yardımcı Fiil", tr: "-dir", en: "is" },
+            "թոքերի": { lemma: "թոք", pos: "İsim", tr: "akciğerlerin", en: "of the lungs" },
+            "թոքերից": { lemma: "թոք", pos: "İsim", tr: "akciğerlerden", en: "from the lungs" },
+            "թոքերում": { lemma: "թոք", pos: "İsim", tr: "akciğerlerde", en: "in the lungs" },
+            "մեջ": { lemma: "մեջ", pos: "Edat", tr: "içine, içinde", en: "into / inside" },
+            "Մեջ": { lemma: "մեջ", pos: "Edat", tr: "içine, içeri", en: "into / inside" },
+            "և": { lemma: "և", pos: "Bağlaç", tr: "ve", en: "and" },
+            "ու": { lemma: "ու", pos: "Bağlaç", tr: "ve", en: "and" },
+            "դուրս": { lemma: "դուրս", pos: "Zarf", tr: "dışarı, dışına", en: "out / outside" },
+            "գնացող": { lemma: "գնալ", pos: "Sıfat-Fiil", tr: "giden", en: "going" },
+            "կոչվում": { lemma: "կոչվել", pos: "Fiil (Edilgen)", tr: "adlandırılır, denir", en: "is called" },
+            "շունչ": { lemma: "շունչ", pos: "İsim", tr: "nefes, soluk", en: "breath" },
+            "Եթե": { lemma: "եթե", pos: "Bağlaç", tr: "eğer", en: "if" },
+            "մարդը": { lemma: "մարդ", pos: "İsim", tr: "insan", en: "the person / human" },
+            "մարդու": { lemma: "մարդ", pos: "İsim", tr: "insanın", en: "of a person / human" },
+            "մարդկանց": { lemma: "մարդ", pos: "İsim", tr: "insanlara, insanların", en: "to people / people's" },
+            "չի": { lemma: "չլինել", pos: "Yardımcı Fiil (Olumsuz)", tr: "değil, -mıyor", en: "is not / does not" },
+            "կարողանում": { lemma: "կարողանալ", pos: "Fiil", tr: "-ebiliyor", en: "being able to" },
+            "կարող": { lemma: "կարող", pos: "Sıfat", tr: "-ebilir, muktedir", en: "able / can" },
+            "շնչել": { lemma: "շնչել", pos: "Fiil (Mastar)", tr: "nefes almak, solumak", en: "to breathe" },
+            "շնչելն": { lemma: "շնչել", pos: "Fiil (İsim-Fiil)", tr: "nefes almak", en: "breathing" },
+            "շնչում": { lemma: "շնչել", pos: "Fiil", tr: "nefes alıyor", en: "breathing" },
+            "շնչվել": { lemma: "շնչվել", pos: "Fiil (Edilgen)", tr: "solunmak, verilmek", en: "to be breathed out" },
+            "նա": { lemma: "նա", pos: "Zamir", tr: "o", en: "he / she" },
+            "կմահանա": { lemma: "մահանալ", pos: "Fiil (Gelecek)", tr: "ölür, ölecek", en: "will die" },
+            "օգնում": { lemma: "օգնել", pos: "Fiil", tr: "yardımcı oluyor", en: "helping" },
+            "անել": { lemma: "անել", pos: "Fiil (Mastar)", tr: "yapmak", en: "to do" },
+            "երկու": { lemma: "երկու", pos: "Sayı", tr: "iki", en: "two" },
+            "շատ": { lemma: "շատ", pos: "Zarf", tr: "çok", en: "very / much" },
+            "շատը": { lemma: "շատ", pos: "Zarf / İsim", tr: "fazlası, çoğu", en: "too much of it" },
+            "կարևոր": { lemma: "կարևոր", pos: "Sıfat", tr: "önemli", en: "important" },
+            "բան": { lemma: "բան", pos: "İsim", tr: "şey", en: "thing" },
+            "Նրանցից": { lemma: "նրանք", pos: "Zamir", tr: "onlardan, bunlardan", en: "of them" },
+            "մեկը": { lemma: "մեկ", pos: "Sayı / Zamir", tr: "biri", en: "one of them" },
+            "մի": { lemma: "մի", pos: "Sayı / Belirteç", tr: "bir", en: "one / a" },
+            "թթվածինը": { lemma: "թթվածին", pos: "İsim", tr: "oksijen, oksijeni", en: "the oxygen" },
+            "թթվածինն": { lemma: "թթվածին", pos: "İsim", tr: "oksijen", en: "the oxygen" },
+            "թթվածին": { lemma: "թթվածին", pos: "İsim", tr: "oksijen", en: "oxygen" },
+            "մարմնի": { lemma: "մարմին", pos: "İsim", tr: "vücudun", en: "of the body" },
+            "մարմնին": { lemma: "մարմին", pos: "İsim", tr: "vücuda, vücudun", en: "to the body" },
+            "մարմնից": { lemma: "մարմին", pos: "İsim", tr: "vücuttan", en: "from the body" },
+            "մարմինը": { lemma: "մարմին", pos: "İsim", tr: "vücut", en: "the body" },
+            "մտցնելն": { lemma: "մտցնել", pos: "Fiil (İsim-Fiil)", tr: "sokmak, içine almak", en: "bringing into" },
+            "մտցնում": { lemma: "մտցնել", pos: "Fiil", tr: "sokuyor, çekiyor", en: "bringing / taking in" },
+            "մտնում": { lemma: "մտնել", pos: "Fiil", tr: "giriyor", en: "entering" },
+            "որովհետև": { lemma: "որովհետև", pos: "Bağlaç", tr: "çünkü", en: "because" },
+            "յուրաքանչյուր": { lemma: "յուրաքանչյուր", pos: "Zamir / Sıfat", tr: "her, her bir", en: "every / each" },
+            "մասին": { lemma: "մաս", pos: "İsim", tr: "parçasına", en: "to the part" },
+            "մաս": { lemma: "մաս", pos: "İsim", tr: "parça, bölüm", en: "part" },
+            "պետք": { lemma: "պետք", pos: "Zarf / İsim", tr: "gerek, ihtiyaç", en: "need / necessary" },
+            "գոյատևելու": { lemma: "գոյատևել", pos: "Fiil (Mastar)", tr: "hayatta kalmak", en: "to survive" },
+            "համար": { lemma: "համար", pos: "Edat", tr: "için", en: "for / in order to" },
+            "միակ": { lemma: "միակ", pos: "Sıfat", tr: "tek, yegâne", en: "only / sole" },
+            "ճանապարհը": { lemma: "ճանապարհ", pos: "İsim", tr: "yol", en: "the way" },
+            "ստանալու": { lemma: "ստանալ", pos: "Fiil (Mastar)", tr: "almak, elde etmek", en: "to get / obtain" },
+            "Մյուսը": { lemma: "մյուս", pos: "Zamir / Sıfat", tr: "diğeri", en: "the other" },
+            "ածխաթթու": { lemma: "ածխաթթու", pos: "Sıfat", tr: "karbonik (karbondioksit)", en: "carbonic / carbon" },
+            "գազը": { lemma: "գազ", pos: "İsim", tr: "gaz, gazı", en: "the gas" },
+            "գազից": { lemma: "գազ", pos: "İsim", tr: "gazdan", en: "from the gas" },
+            "գազերի": { lemma: "գազ", pos: "İsim", tr: "gazların", en: "of gases" },
+            "հանելն": { lemma: "հանել", pos: "Fiil (İsim-Fiil)", tr: "çıkarmak", en: "removing / taking out" },
+            "Երբ": { lemma: "երբ", pos: "Bağlaç", tr: "-dığında, ne zaman", en: "when" },
+            "էներգիա": { lemma: "էներգիա", pos: "İsim", tr: "enerji", en: "energy" },
+            "արտադրում": { lemma: "արտադրել", pos: "Fiil", tr: "üretiyor", en: "producing" },
+            "մնում": { lemma: "մնալ", pos: "Fiil", tr: "kalıyor", en: "remaining" },
+            "ազատվել": { lemma: "ազատվել", pos: "Fiil (Mastar)", tr: "kurtulmak", en: "to get rid of" },
+            "ազատվելու": { lemma: "ազատվել", pos: "Fiil (Mastar)", tr: "kurtulmak", en: "to get rid of" },
+            "ավելորդ": { lemma: "ավելորդ", pos: "Sıfat", tr: "fazla, gereksiz", en: "excess / extra" },
+            "դրա": { lemma: "դա", pos: "Zamir", tr: "bunun, onun", en: "of it / that" },
+            "չափից": { lemma: "չափ", pos: "İsim", tr: "ölçüden, haddinden", en: "from the limit (excessively)" },
+            "թունավոր": { lemma: "թունավոր", pos: "Sıfat", tr: "zehirli", en: "toxic / poisonous" },
+            "իր": { lemma: "իր", pos: "Zamir", tr: "kendi", en: "his / her own" },
+            "իրենց": { lemma: "իր", pos: "Zamir", tr: "kendi (onların)", en: "their own" },
+            "կա": { lemma: "լինել / կա", pos: "Fiil", tr: "vardır", en: "there is" },
+            "անցնում": { lemma: "անցնել", pos: "Fiil", tr: "geçiyor", en: "passing / moving" },
+            "արյան": { lemma: "արյուն", pos: "İsim", tr: "kanın, kana", en: "of blood / into the blood" },
+            "գալիս": { lemma: "գալ", pos: "Fiil", tr: "geliyor (çıkıyor)", en: "coming (out)" },
+            "Սա": { lemma: "սա", pos: "Zamir", tr: "bu", en: "this" },
+            "փոխանակություն": { lemma: "փոխանակություն", pos: "İsim", tr: "değişim, alışveriş", en: "exchange" },
+            "հիմնականում": { lemma: "հիմնականում", pos: "Zarf", tr: "temelde, esasen", en: "basically / mainly" },
+            "փոխում": { lemma: "փոխել", pos: "Fiil", tr: "değiştiriyor", en: "changing / switching" },
+            "են": { lemma: "լինել", pos: "Yardımcı Fiil", tr: "-yorlar, -dirler", en: "are" },
+            "տեղերը": { lemma: "տեղ", pos: "İsim", tr: "yerlerini", en: "their places" },
+            "այժմ": { lemma: "այժմ", pos: "Zarf", tr: "artık, şimdi", en: "now" },
+            "որը": { lemma: "որ", pos: "Zamir", tr: "ki o", en: "which" },
+            "այդ": { lemma: "այդ", pos: "Zamir", tr: "o, bu", en: "that" },
+            "տանել": { lemma: "տանել", pos: "Fiil (Mastar)", tr: "taşımak, götürmek", en: "to carry" },
+            "Բացի": { lemma: "բացի", pos: "Edat / Bağlaç", tr: "dışında, ayrıca", en: "besides / in addition" },
+            "որտեղից": { lemma: "որտեղ", pos: "Zarf / Zamir", tr: "nereden, oradan", en: "from where" },
+            "այն": { lemma: "այն", pos: "Zamir", tr: "o", en: "it / that" },
+            "Մեծահասակները": { lemma: "մեծահասակ", pos: "İsim", tr: "yetişkinler", en: "adults" },
+            "մոտ": { lemma: "մոտ", pos: "Edat / Zarf", tr: "yaklaşık", en: "about / approximately" },
+            "անգամ": { lemma: "անգամ", pos: "İsim / Zarf", tr: "kez, defa", en: "times" },
+            "րոպեում": { lemma: "րոպե", pos: "İsim", tr: "dakikada", en: "per minute" },
+            "ինչը": { lemma: "ինչ", pos: "Zamir / Bağlaç", tr: "ki bu", en: "which" },
+            "ավելի": { lemma: "ավելի", pos: "Zarf", tr: "daha", en: "more" },
+            "քան": { lemma: "քան", pos: "Bağlaç", tr: "-den (karşılaştırma)", en: "than" },
+            "օրվա": { lemma: "օր", pos: "İsim", tr: "günün", en: "of a day" },
+            "ընթացքում": { lemma: "ընթացք", pos: "Edat / İsim", tr: "sırasında, içinde", en: "during / in the course of" },
+            "Երեխաները": { lemma: "երեխա", pos: "İsim", tr: "çocuklar", en: "children" },
+            "արագ": { lemma: "արագ", pos: "Zarf / Sıfat", tr: "hızlı", en: "fast / quickly" }
+        };
+
+        // ============================================================
+        // 3. DEDUPLICATED LEMMA LIST FOR TAB 3 (SÖZLÜK)
+        // ============================================================
+        const UNIQUE_LEMMAS = (() => {
+            const map = new Map();
+            Object.values(DICT).forEach(entry => {
+                if (!map.has(entry.lemma)) {
+                    let group = 'İsim';
+                    const p = entry.pos.toLowerCase();
+                    if (p.includes('fiil') || p.includes('sıfat-fiil')) group = 'Fiil';
+                    else if (p.includes('sıfat')) group = 'Sıfat';
+                    else if (p.includes('zarf')) group = 'Zarf';
+                    else if (p.includes('bağlaç') || p.includes('edat')) group = 'Bağlaç/Edat';
+                    else if (p.includes('zamir') || p.includes('sayı') || p.includes('belirteç')) group = 'Zamir/Sayı';
+
+                    map.set(entry.lemma, {
+                        lemma: entry.lemma,
+                        pos: entry.pos,
+                        group,
+                        tr: entry.tr,
+                        en: entry.en
+                    });
+                }
+            });
+            return Array.from(map.values()).sort((a, b) => a.lemma.localeCompare(b.lemma, 'hy'));
+        })();
+
+        // ============================================================
+        // 4. RENDER READING PASSAGE (TAB 1)
+        // ============================================================
+        function tokenizeArmenian(text) {
+            const regex = /([\u0531-\u058F]+)/g;
+            return text.split(regex).map(part => {
+                if (/^[\u0531-\u058F]+$/.test(part)) {
+                    const clean = part.replace(/[։,.՝—«»?՞՛()]/g, '');
+                    return `<span class="word-token" data-word="${clean}">${part}</span>`;
+                }
+                return part;
+            }).join('');
+        }
+
+        function renderReading() {
+            const container = document.getElementById('reading-content');
+            let html = `<h2 class="text-2xl sm:text-3xl font-bold text-gold-400 border-b border-gold-500/30 pb-3 leading-snug">${tokenizeArmenian(TITLE_HY)}</h2>`;
+            READING_PARAGRAPHS.forEach(group => {
+                html += `<p class="leading-relaxed">${tokenizeArmenian(group.join(' '))}</p>`;
+            });
+            container.innerHTML = html;
+
+            container.querySelectorAll('.word-token').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showPopover(el);
+                });
+            });
+        }
+
+        // ============================================================
+        // 5. POPOVER LOGIC
+        // ============================================================
+        let activeWordEl = null;
+        const popover = document.getElementById('word-popover');
+
+        function showPopover(el) {
+            if (activeWordEl) activeWordEl.classList.remove('active-word');
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const rawKey = (el.getAttribute('data-word') || el.textContent || '').trim();
+            const cleanKey = rawKey.replace(/[։,.՝—«»?՞՛()]/g, '');
+            const lowerKey = cleanKey.toLowerCase();
+            const entry = DICT[cleanKey] || DICT[lowerKey] || {
+                lemma: cleanKey,
+                pos: 'Sözcük',
+                tr: 'Sözlük kaydı bulunamadı',
+                en: 'Entry not found'
+            };
+
+            document.getElementById('pop-lemma').textContent = entry.lemma;
+            document.getElementById('pop-pos').textContent = entry.pos;
+            document.getElementById('pop-tr').textContent = entry.tr;
+            document.getElementById('pop-en').textContent = entry.en;
+
+            popover.classList.remove('hidden');
+
+            const rect = el.getBoundingClientRect();
+            const popRect = popover.getBoundingClientRect();
+            const pad = 12;
+
+            let top = rect.bottom + 8;
+            let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+
+            if (top + popRect.height > window.innerHeight - pad) top = rect.top - popRect.height - 8;
+            if (top < pad) top = pad;
+            if (left < pad) left = pad;
+            if (left + popRect.width > window.innerWidth - pad) left = window.innerWidth - popRect.width - pad;
+
+            popover.style.top = `${top}px`;
+            popover.style.left = `${left}px`;
+        }
+
+        function closePopover() {
+            popover.classList.add('hidden');
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!popover.contains(e.target) && !e.target.classList.contains('word-token')) closePopover();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePopover();
+        });
+        window.addEventListener('scroll', () => {
+            if (!popover.classList.contains('hidden')) closePopover();
+        }, { passive: true });
+
+        // ============================================================
+        // 6. FONT SIZE CONTROL
+        // ============================================================
+        let currentFontSize = 100;
+        function adjustFontSize(delta) {
+            currentFontSize = Math.min(150, Math.max(80, currentFontSize + delta));
+            document.getElementById('reading-content').style.fontSize = `${currentFontSize}%`;
+            document.getElementById('font-size-label').textContent = `${currentFontSize}%`;
+            closePopover();
+        }
+
+        // ============================================================
+        // 7. RENDER TRANSLATIONS (TAB 2)
+        // ============================================================
+        function renderTranslations() {
+            const container = document.getElementById('translation-cards');
+            const items = [
+                { badge: 'Başlık', hy: TITLE_HY, tr: TITLE_TR, isTitle: true },
+                ...SENTENCES.map(s => ({ badge: `${s.id}`, hy: s.hy, tr: s.tr, isTitle: false }))
+            ];
+
+            container.innerHTML = items.map((item, idx) => `
+                <div class="bg-navy-900 border ${item.isTitle ? 'border-gold-500/50' : 'border-slate-700/70'} rounded-2xl p-5 sm:p-6 shadow-md">
+                    <div class="flex items-start gap-3">
+                        <span class="shrink-0 inline-flex items-center justify-center ${item.isTitle ? 'px-2.5 h-7 text-xs' : 'w-7 h-7 text-xs'} rounded-lg bg-gold-500/20 text-gold-400 border border-gold-500/40 font-bold mt-1">
+                            ${item.badge}
+                        </span>
+                        <p class="hy-text ${item.isTitle ? 'text-xl sm:text-2xl font-bold text-gold-300' : 'text-lg sm:text-xl text-slate-100'} leading-relaxed">
+                            ${item.hy}
+                        </p>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="tr-btn-${idx}" onclick="toggleTranslation(${idx})"
+                            class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-navy-800 hover:bg-gold-500 hover:text-navy-950 text-gold-400 border border-gold-500/40 transition-colors">
+                            Tercümeyi Gör
+                        </button>
+                    </div>
+                    <div id="tr-panel-${idx}" class="translation-panel collapsed">
+                        <div class="bg-navy-950/80 border border-gold-500/30 rounded-xl p-4">
+                            <span class="block text-[11px] uppercase tracking-wider text-gold-400/90 font-semibold mb-1">Türkçe Tercüme</span>
+                            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">${item.tr}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleTranslation(idx) {
+            const panel = document.getElementById(`tr-panel-${idx}`);
+            const btn = document.getElementById(`tr-btn-${idx}`);
+            const isCollapsed = panel.classList.contains('collapsed');
+            panel.classList.toggle('collapsed', !isCollapsed);
+            panel.classList.toggle('expanded', isCollapsed);
+            btn.textContent = isCollapsed ? 'Tercümeyi Gizle' : 'Tercümeyi Gör';
+            btn.classList.toggle('bg-gold-500/15', isCollapsed);
+        }
+
+        function toggleAllTranslations(show) {
+            const total = SENTENCES.length + 1;
+            for (let idx = 0; idx < total; idx++) {
+                const panel = document.getElementById(`tr-panel-${idx}`);
+                const btn = document.getElementById(`tr-btn-${idx}`);
+                panel.classList.toggle('collapsed', !show);
+                panel.classList.toggle('expanded', show);
+                btn.textContent = show ? 'Tercümeyi Gizle' : 'Tercümeyi Gör';
+                btn.classList.toggle('bg-gold-500/15', show);
+            }
+        }
+
+        // ============================================================
+        // 8. RENDER DICTIONARY TABLE (TAB 3)
+        // ============================================================
+        let currentDictFilter = 'Tümü';
+
+        function setDictFilter(filter) {
+            currentDictFilter = filter;
+            document.querySelectorAll('.dict-filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-filter') === filter) {
+                    btn.className = 'dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950';
+                } else {
+                    btn.className = 'dict-filter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-navy-800 text-slate-300 border border-slate-700 hover:text-gold-400';
+                }
+            });
+            renderDictionaryTable();
+        }
+
+        function renderDictionaryTable() {
+            const query = (document.getElementById('dict-search').value || '').trim().toLowerCase();
+            const filtered = UNIQUE_LEMMAS.filter(item => {
+                const matchGroup = currentDictFilter === 'Tümü' || item.group === currentDictFilter;
+                const matchQuery = !query ||
+                    item.lemma.toLowerCase().includes(query) ||
+                    item.tr.toLowerCase().includes(query) ||
+                    item.en.toLowerCase().includes(query);
+                return matchGroup && matchQuery;
+            });
+
+            document.getElementById('dict-count-badge').textContent = `${filtered.length} Kelime`;
+            const tbody = document.getElementById('dict-table-body');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">Arama kriterine uygun kelime bulunamadı.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr class="hover:bg-navy-800/70 transition-colors">
+                    <td class="py-3 px-4 sm:px-6 hy-text text-lg font-bold text-gold-300">${item.lemma}</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-block px-2 py-0.5 rounded bg-navy-950 text-gold-400/90 text-xs font-semibold border border-gold-500/25">
+                            ${item.pos}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-slate-100 font-medium">${item.tr}</td>
+                    <td class="py-3 px-4 sm:px-6 text-slate-300">${item.en}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ============================================================
+        // 9. BIDIRECTIONAL ACADEMIC VOCABULARY QUIZ (20 QUESTIONS)
+        // ============================================================
+        const VOCAB_POOL = [
+            { hy: "շնչառություն", tr: "solunum", en: "breathing / respiration", exHy: SENTENCES[0].hy, exTr: SENTENCES[0].tr },
+            { hy: "թոք", tr: "akciğer", en: "lung", exHy: SENTENCES[0].hy, exTr: SENTENCES[0].tr },
+            { hy: "շարժում", tr: "hareket", en: "movement", exHy: SENTENCES[0].hy, exTr: SENTENCES[0].tr },
+            { hy: "թթվածին", tr: "oksijen", en: "oxygen", exHy: SENTENCES[4].hy, exTr: SENTENCES[4].tr },
+            { hy: "մարմին", tr: "vücut", en: "body", exHy: SENTENCES[4].hy, exTr: SENTENCES[4].tr },
+            { hy: "գոյատևել", tr: "hayatta kalmak", en: "to survive", exHy: SENTENCES[4].hy, exTr: SENTENCES[4].tr },
+            { hy: "միակ", tr: "tek, yegâne", en: "only / sole", exHy: SENTENCES[5].hy, exTr: SENTENCES[5].tr },
+            { hy: "ածխաթթու", tr: "karbonik / karbondioksit", en: "carbonic / carbon", exHy: SENTENCES[6].hy, exTr: SENTENCES[6].tr },
+            { hy: "արտադրել", tr: "üretmek", en: "to produce", exHy: SENTENCES[7].hy, exTr: SENTENCES[7].tr },
+            { hy: "ազատվել", tr: "kurtulmak", en: "to get rid of", exHy: SENTENCES[8].hy, exTr: SENTENCES[8].tr },
+            { hy: "ավելորդ", tr: "fazla, gereksiz", en: "excess / extra", exHy: SENTENCES[8].hy, exTr: SENTENCES[8].tr },
+            { hy: "թունավոր", tr: "zehirli", en: "toxic / poisonous", exHy: SENTENCES[8].hy, exTr: SENTENCES[8].tr },
+            { hy: "արյուն", tr: "kan", en: "blood", exHy: SENTENCES[12].hy, exTr: SENTENCES[12].tr },
+            { hy: "փոխանակություն", tr: "değişim, alışveriş", en: "exchange", exHy: SENTENCES[14].hy, exTr: SENTENCES[14].tr },
+            { hy: "հիմնականում", tr: "temelde, esasen", en: "basically / mainly", exHy: SENTENCES[14].hy, exTr: SENTENCES[14].tr },
+            { hy: "այժմ", tr: "artık, şimdi", en: "now", exHy: SENTENCES[15].hy, exTr: SENTENCES[15].tr },
+            { hy: "մեծահասակ", tr: "yetişkin", en: "adult", exHy: SENTENCES[17].hy, exTr: SENTENCES[17].tr },
+            { hy: "րոպե", tr: "dakika", en: "minute", exHy: SENTENCES[17].hy, exTr: SENTENCES[17].tr },
+            { hy: "ընթացք", tr: "süreç, boyunca", en: "during / course", exHy: SENTENCES[17].hy, exTr: SENTENCES[17].tr },
+            { hy: "կարևոր", tr: "önemli", en: "important", exHy: SENTENCES[3].hy, exTr: SENTENCES[3].tr }
+        ];
+
+        let quizMode = 'mixed';
+        let quizQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            ['mixed', 'hy-tr', 'tr-hy'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}`);
+                btn.className = m === mode
+                    ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-gold-500 text-navy-950 shadow'
+                    : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-navy-800 text-slate-300 hover:text-gold-400 border border-slate-700';
+            });
+            startQuiz();
+        }
+
+        function startQuiz() {
+            currentIndex = 0;
+            score = 0;
+            answered = false;
+
+            const shuffledPool = shuffle(VOCAB_POOL);
+            quizQuestions = shuffledPool.map((item, idx) => {
+                let dir = quizMode;
+                if (dir === 'mixed') dir = idx % 2 === 0 ? 'hy-tr' : 'tr-hy';
+                const distractors = shuffle(VOCAB_POOL.filter(v => v.hy !== item.hy)).slice(0, 3);
+                const options = shuffle([item, ...distractors]);
+                return { item, dir, options };
+            });
+
+            document.getElementById('quiz-active').classList.remove('hidden');
+            document.getElementById('quiz-end').classList.add('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const q = quizQuestions[currentIndex];
+            const total = quizQuestions.length;
+
+            document.getElementById('quiz-counter').textContent = `Soru ${currentIndex + 1} / ${total}`;
+            document.getElementById('quiz-score').textContent = `Skor: ${score}`;
+            document.getElementById('quiz-progress').style.width = `${(currentIndex / total) * 100}%`;
+
+            const badge = document.getElementById('quiz-direction-badge');
+            const qText = document.getElementById('quiz-question-text');
+            const qSub = document.getElementById('quiz-question-sub');
+
+            if (q.dir === 'hy-tr') {
+                badge.textContent = 'HY → TR';
+                qText.textContent = q.item.hy;
+                qText.className = 'hy-text text-3xl sm:text-4xl font-bold text-gold-400 pt-2';
+                qSub.textContent = 'Bu Ermenice kelimenin Türkçe karşılığını seçin';
+            } else {
+                badge.textContent = 'TR → HY';
+                qText.textContent = q.item.tr;
+                qText.className = 'font-sans text-2xl sm:text-3xl font-bold text-slate-100 pt-2';
+                qSub.textContent = 'Bu Türkçe anlamın Doğu Ermenicesi karşılığını seçin';
+            }
+
+            const optsContainer = document.getElementById('quiz-options');
+            optsContainer.innerHTML = q.options.map((opt, idx) => {
+                const label = q.dir === 'hy-tr' ? opt.tr : opt.hy;
+                const fontClass = q.dir === 'hy-tr' ? 'font-sans text-base' : 'hy-text text-xl';
+                return `
+                    <button data-idx="${idx}" onclick="selectOption(${idx})"
+                        class="quiz-opt w-full text-left px-5 py-4 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 hover:border-gold-500/60 text-slate-100 font-medium transition-all flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-navy-950 text-gold-400 text-xs font-bold flex items-center justify-center shrink-0 border border-gold-500/30">
+                            ${String.fromCharCode(65 + idx)}
+                        </span>
+                        <span class="${fontClass}">${label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+        }
+
+        function selectOption(selectedIdx) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizQuestions[currentIndex];
+            const selectedOpt = q.options[selectedIdx];
+            const isCorrect = selectedOpt.hy === q.item.hy;
+
+            if (isCorrect) score++;
+            document.getElementById('quiz-score').textContent = `Skor: ${score}`;
+
+            document.querySelectorAll('.quiz-opt').forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-navy-700', 'hover:border-gold-500/60');
+                const opt = q.options[idx];
+                if (opt.hy === q.item.hy) {
+                    btn.classList.remove('bg-navy-800', 'border-slate-700');
+                    btn.classList.add('bg-emerald-900/60', 'border-emerald-400', 'text-emerald-200');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-navy-800', 'border-slate-700');
+                    btn.classList.add('bg-rose-900/60', 'border-rose-400', 'text-rose-200');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            const fbBadge = document.getElementById('fb-badge');
+            fb.classList.remove('hidden', 'bg-emerald-950/50', 'border-emerald-500/50', 'bg-rose-950/50', 'border-rose-500/50');
+
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-950/50', 'border-emerald-500/50');
+                fbBadge.textContent = 'Doğru!';
+                fbBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold uppercase bg-emerald-500 text-navy-950';
+            } else {
+                fb.classList.add('bg-rose-950/50', 'border-rose-500/50');
+                fbBadge.textContent = 'Yanlış';
+                fbBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold uppercase bg-rose-500 text-white';
+            }
+
+            document.getElementById('fb-lemma').textContent = q.item.hy;
+            document.getElementById('fb-meanings').textContent = `${q.item.tr} • (${q.item.en})`;
+            document.getElementById('fb-example-hy').textContent = q.item.exHy;
+            document.getElementById('fb-example-tr').textContent = q.item.exTr;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = currentIndex === quizQuestions.length - 1 ? 'Sonuçları Gör →' : 'Sonraki Soru →';
+        }
+
+        function nextQuestion() {
+            if (currentIndex < quizQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            document.getElementById('quiz-progress').style.width = '100%';
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-end').classList.remove('hidden');
+
+            const total = quizQuestions.length;
+            const ratio = score / total;
+            const percent = Math.round(ratio * 100);
+            document.getElementById('quiz-final-score').textContent = `${score} / ${total}`;
+            document.getElementById('quiz-final-percent').textContent = `%${percent} Başarı`;
+
+            let msg = '';
+            if (ratio >= 0.85) {
+                msg = 'Harika bir performans! 20 soruluk testte Doğu Ermenicesi kelime bilgin oldukça güçlü çıktı.';
+            } else if (ratio >= 0.6) {
+                msg = 'Çok iyi gidiyorsun! Yanlış yaptığın kelimeleri Sözlük ve Okuma sekmelerinde tekrar ederek pekiştirebilirsin.';
+            } else {
+                msg = 'Güzel bir başlangıç! Okuma ve Sözlük sekmelerine göz atıp testi tekrar çözebilirsin.';
+            }
+            document.getElementById('quiz-end-message').textContent = msg;
+        }
+
+        // ============================================================
+        // 10. TRANSLATION PRACTICE WORKSHOP (TAB 5)
+        // ============================================================
+        let practiceIdx = 0;
+
+        function renderPracticePills() {
+            const container = document.getElementById('practice-pills');
+            container.innerHTML = SENTENCES.map((s, idx) => `
+                <button onclick="selectPracticeSentence(${idx})" id="ppill-${idx}"
+                    class="w-8 h-8 rounded-lg text-xs font-bold transition-all ${idx === practiceIdx ? 'bg-gold-500 text-navy-950 shadow' : 'bg-navy-800 text-slate-300 border border-slate-700 hover:border-gold-500/50'}">
+                    ${s.id}
+                </button>
+            `).join('');
+        }
+
+        function selectPracticeSentence(idx) {
+            practiceIdx = idx;
+            const s = SENTENCES[practiceIdx];
+            document.getElementById('practice-counter').textContent = `${s.id} / ${SENTENCES.length}`;
+            document.getElementById('practice-hy-sentence').textContent = s.hy;
+            document.getElementById('practice-input').value = '';
+            document.getElementById('practice-result').classList.add('hidden');
+            document.getElementById('practice-hint-box').classList.add('hidden');
+            document.getElementById('practice-hint-chips').innerHTML = s.keywords.map(k =>
+                `<span class="px-2 py-0.5 rounded-md bg-navy-800 text-gold-300 border border-gold-500/30 text-xs">${k.label}</span>`
+            ).join('');
+            renderPracticePills();
+        }
+
+        function changePracticeSentence(delta) {
+            const next = (practiceIdx + delta + SENTENCES.length) % SENTENCES.length;
+            selectPracticeSentence(next);
+        }
+
+        function togglePracticeHint() {
+            document.getElementById('practice-hint-box').classList.toggle('hidden');
+        }
+
+        function clearPracticeInput() {
+            document.getElementById('practice-input').value = '';
+            document.getElementById('practice-result').classList.add('hidden');
+            document.getElementById('practice-input').focus();
+        }
+
+        function normalizeTR(str) {
+            return str.toLocaleLowerCase('tr-TR').replace(/[.,;:!?()'"“”‘’\-]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function evaluateTranslation() {
+            const rawInput = document.getElementById('practice-input').value.trim();
+            if (!rawInput) {
+                document.getElementById('practice-input').focus();
+                return;
+            }
+
+            const s = SENTENCES[practiceIdx];
+            const norm = normalizeTR(rawInput);
+
+            const caught = [];
+            const missed = [];
+
+            s.keywords.forEach(kw => {
+                const matched = kw.stems.some(stem => norm.includes(normalizeTR(stem)));
+                if (matched) caught.push(kw.label);
+                else missed.push(kw.label);
+            });
+
+            const scoreVal = s.keywords.length > 0 ? Math.round((caught.length / s.keywords.length) * 100) : 100;
+
+            const badge = document.getElementById('practice-score-badge');
+            const scoreNum = document.getElementById('practice-score-num');
+            const evalMsg = document.getElementById('practice-eval-msg');
+
+            scoreNum.textContent = scoreVal;
+            badge.className = 'shrink-0 w-24 h-24 rounded-2xl border-2 flex flex-col items-center justify-center ';
+
+            if (scoreVal >= 80) {
+                badge.className += 'bg-emerald-950/60 border-emerald-400 text-emerald-300';
+                evalMsg.textContent = 'Harika çeviri! Cümlenin tüm temel akademik kavramlarını ve anlamını başarıyla yakaladınız.';
+            } else if (scoreVal >= 50) {
+                badge.className += 'bg-amber-950/60 border-amber-400 text-amber-300';
+                evalMsg.textContent = 'İyi deneme! Ana fikri yakalamışsınız; aşağıda eksik kalan kavramlara göz atarak çevirinizi güçlendirebilirsiniz.';
+            } else {
+                badge.className += 'bg-rose-950/60 border-rose-400 text-rose-300';
+                evalMsg.textContent = 'Geliştirilebilir. Referans çeviriyi ve eksik anahtar kelimeleri inceleyip cümleyi tekrar çevirmeyi deneyin.';
+            }
+
+            document.getElementById('practice-user-out').textContent = rawInput;
+            document.getElementById('practice-ref-out').textContent = s.tr;
+
+            document.getElementById('practice-caught').innerHTML = caught.length
+                ? caught.map(c => `<span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">✓ ${c}</span>`).join('')
+                : `<span class="text-xs text-slate-400 italic">Henüz yakalanan anahtar kavram yok.</span>`;
+
+            document.getElementById('practice-missed').innerHTML = missed.length
+                ? missed.map(m => `<span class="px-2.5 py-1 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-semibold">! ${m}</span>`).join('')
+                : `<span class="text-xs text-emerald-300 italic">Tebrikler, eksik kavram kalmadı!</span>`;
+
+            document.getElementById('practice-result').classList.remove('hidden');
+        }
+
+        // ============================================================
+        // 11. 5-TAB NAVIGATION
+        // ============================================================
+        function switchTab(tab) {
+            closePopover();
+            const tabs = ['reading', 'translation', 'dictionary', 'quiz', 'practice'];
+            const activeCls = 'flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-gold-500 text-navy-950 shadow';
+            const inactiveCls = 'flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-gold-400';
+
+            tabs.forEach(t => {
+                document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tab-${t}`).className = t === tab ? activeCls : inactiveCls;
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize all modules on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderReading();
+            renderTranslations();
+            renderDictionaryTable();
+            startQuiz();
+            selectPracticeSentence(0);
+        });
+    </script>
+</body>
+</html>
