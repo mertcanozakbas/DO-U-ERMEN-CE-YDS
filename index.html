@@ -26,7 +26,7 @@
       line-height: 1.55;
     }
     .wrap { width: min(1040px, calc(100% - 36px)); margin: 0 auto; }
-    header { padding: 52px 0 30px; }
+    header { padding: 52px 0 25px; }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px; color: var(--accent2);
       border: 1px solid var(--line); background: rgba(255,255,255,.04);
@@ -34,6 +34,22 @@
     }
     h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.12; margin: 20px 0 12px; letter-spacing: -.04em; }
     .intro { max-width: 680px; color: var(--muted); font-size: 1.05rem; margin: 0; }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 28px;
+      padding: 7px; border: 1px solid var(--line); border-radius: 15px;
+      background: rgba(255,255,255,.035);
+    }
+    .tab {
+      appearance: none; border: 1px solid transparent; border-radius: 10px;
+      padding: 12px 18px; background: transparent; color: var(--muted);
+      font: inherit; font-weight: 700; cursor: pointer; transition: .18s ease;
+    }
+    .tab:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .tab[aria-selected="true"] {
+      color: var(--text); background: #263c5b; border-color: rgba(139,183,255,.35);
+      box-shadow: 0 4px 16px rgba(0,0,0,.12);
+    }
+    .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .section-head { display:flex; justify-content:space-between; align-items:end; gap:16px; margin: 24px 0 16px; }
     h2 { font-size: 1.25rem; margin: 0; }
     .count { color: var(--muted); font-size: .9rem; }
@@ -52,12 +68,20 @@
     .app h3 { font-size: 1.18rem; margin: 0 0 7px; }
     .app p { color: var(--muted); margin: 0 0 20px; font-size: .95rem; }
     .open { margin-top:auto; color: var(--accent2); font-weight: 650; font-size: .92rem; }
+    .empty {
+      grid-column: 1 / -1; padding: 30px; border: 1px dashed rgba(190,210,238,.28);
+      border-radius: 18px; background: rgba(255,255,255,.025); color: var(--muted);
+    }
+    .empty strong { display:block; color: var(--text); font-size: 1.08rem; margin-bottom: 7px; }
+    .hidden { display: none !important; }
     footer { border-top: 1px solid var(--line); padding: 20px 0 30px; color: var(--muted); font-size: .85rem; }
     @media (max-width: 650px) {
       header { padding-top: 36px; }
       .grid { grid-template-columns: 1fr; gap: 12px; }
       .app { min-height: 190px; }
       .section-head { align-items: start; flex-direction:column; gap:4px; }
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+      .tab { padding: 11px 8px; font-size: .92rem; }
     }
   </style>
 </head>
@@ -69,10 +93,21 @@
       <p class="intro">Doğu Ermenice kelime, okuma ve çeviri çalışmalarına yönelik uygulamalara tek bir yerden ulaşın.</p>
     </header>
 
-    <section aria-labelledby="apps-title">
+    <nav class="tabs" role="tablist" aria-label="Uygulama kategorileri">
+      <button class="tab" id="reading-tab" type="button" role="tab"
+              aria-selected="true" aria-controls="reading-panel">
+        📖 Metin Okuma
+      </button>
+      <button class="tab" id="vocabulary-tab" type="button" role="tab"
+              aria-selected="false" aria-controls="vocabulary-panel" tabindex="-1">
+        🧠 Kelime Çalışma
+      </button>
+    </nav>
+
+    <section id="reading-panel" role="tabpanel" aria-labelledby="reading-tab">
       <div class="section-head">
-        <h2 id="apps-title">Uygulamalar</h2>
-        <span class="count">Kullanmak istediğiniz uygulamayı seçin</span>
+        <h2>Metin Okuma Uygulamaları</h2>
+        <span class="count">Okumak istediğiniz metni seçin</span>
       </div>
       <div class="grid">
         <a class="app" href="./sahra.html">
@@ -106,61 +141,61 @@
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./iklim-degisikligi.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">🌍</div>
           <h3>İklim Değişikliği</h3>
           <p>İklim Değişikliği konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./yapay-zekanin-gelisimi.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">🤖</div>
           <h3>Yapay Zekanın Gelişimi</h3>
           <p>Yapay Zekanın Gelişimi konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./eski-kutuphanenin-sirri.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">📚</div>
           <h3>Eski Kütüphanenin Gizli Sırrı</h3>
           <p>Eski Kütüphanenin Gizli Sırrı konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./solunum-yds-ceviri.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">🫁</div>
           <h3>Solunum</h3>
           <p>Solunum konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./astim-hastaligi.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">🩺</div>
           <h3>Astım Hastalığı</h3>
           <p>Astım Hastalığı konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./kaslar.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">💪</div>
           <h3>Kaslar</h3>
           <p>Kaslar konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./madagaskar.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">🦎</div>
           <h3>Madagaskar</h3>
           <p>Madagaskar konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./yagmur-ormanlari.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">🌳</div>
           <h3>Yağmur Ormanları</h3>
           <p>Yağmur Ormanları konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./filler.html">
-          <div class="icon" aria-hidden="true">🚦</div>
-          <h3>Fillerin Zekası</h3>
-          <p>Fillerin Zekası konulu Doğu Ermenice okuma ve kelime çalışması.</p>
+          <div class="icon" aria-hidden="true">🐘</div>
+          <h3>Fillerin Zekâsı</h3>
+          <p>Fillerin Zekâsı konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
         <a class="app" href="./digital-ucurum.html">
-          <div class="icon" aria-hidden="true">🚦</div>
+          <div class="icon" aria-hidden="true">💻</div>
           <h3>Dijital Uçurum</h3>
           <p>Dijital Uçurum konulu Doğu Ermenice okuma ve kelime çalışması.</p>
           <span class="open">Uygulamayı aç →</span>
@@ -168,9 +203,74 @@
       </div>
     </section>
 
+    <section id="vocabulary-panel" role="tabpanel" aria-labelledby="vocabulary-tab" hidden>
+      <div class="section-head">
+        <h2>Kelime Çalışma Uygulamaları</h2>
+        <span class="count">Çalışmak istediğiniz uygulamayı seçin</span>
+      </div>
+      <div class="grid" id="vocabulary-apps">
+        <div class="empty">
+          <strong>🧠 Kelime uygulamaları henüz eklenmedi.</strong>
+          Bu bölüme yükleyeceğiniz Doğu Ermenice kelime çalışma HTML dosyalarının bağlantılarını ekleyeceğiz.
+        </div>
+
+        <!--
+          YENİ KELİME UYGULAMASI EKLEME ŞABLONU:
+          Bu yorum satırını silmeden, aşağıdaki örneği kopyalayıp
+          vocabulary-apps alanına ekleyebilirsiniz.
+
+          <a class="app" href="./kelime-test.html">
+            <div class="icon" aria-hidden="true">📝</div>
+            <h3>Kelime Testi</h3>
+            <p>Doğu Ermenice kelime bilgisi testi.</p>
+            <span class="open">Uygulamayı aç →</span>
+          </a>
+        -->
+      </div>
+    </section>
+
     <footer>
       <span>Doğu Ermenice Akademik Öğrenme Merkezi</span>
     </footer>
   </main>
+
+  <script>
+    const tabs = [
+      document.getElementById('reading-tab'),
+      document.getElementById('vocabulary-tab')
+    ];
+    const panels = [
+      document.getElementById('reading-panel'),
+      document.getElementById('vocabulary-panel')
+    ];
+
+    function activateTab(index) {
+      tabs.forEach((tab, i) => {
+        const selected = i === index;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panels[i].hidden = !selected;
+      });
+      tabs[index].focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((item, i) => {
+          const selected = i === index;
+          item.setAttribute('aria-selected', String(selected));
+          item.tabIndex = selected ? 0 : -1;
+          panels[i].hidden = !selected;
+        });
+      });
+
+      tab.addEventListener('keydown', event => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          activateTab(index === 0 ? 1 : 0);
+        }
+      });
+    });
+  </script>
 </body>
 </html>
