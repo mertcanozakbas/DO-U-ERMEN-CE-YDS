@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doğu Ermenice Fiil Çalışma Seti (301–400)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #fcfaf7;
+      --ink: #181d2c;
+      --muted: #4b5563;
+      --accent: #c9184a;
+      --accent-soft: #f9d8e1;
+      --line: #f1cdd6;
+      --bg-outer: #ece8e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-outer);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 12px;
+    }
+
+    .hy {
+      font-family: 'Sylfaen', 'Noto Serif Armenian', serif;
+    }
+
+    .notebook {
+      width: 100%;
+      max-width: 460px;
+      background: var(--paper);
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(24, 29, 44, 0.14);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+    }
+
+    .spiral {
+      position: absolute;
+      top: 0;
+      bottom: 48px;
+      left: 0;
+      width: 18px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        var(--ink) 0px,
+        var(--ink) 4px,
+        transparent 4px,
+        transparent 16px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .content {
+      padding: 20px 26px 22px 42px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .author-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      text-align: right;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(201, 24, 74, 0.25);
+    }
+
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      padding-top: 12px;
+    }
+
+    .cover-num {
+      font-size: 92px;
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -4px;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .cover-title {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .cover-sub {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #2f3545;
+      margin-bottom: 28px;
+      max-width: 310px;
+    }
+
+    .dots-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.4px solid #d48a9c;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .dot.filled {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .dot:hover { transform: scale(1.15); }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 13px 22px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .header-range {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .progress-bar {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .p-pill {
+      height: 5px;
+      border-radius: 99px;
+      border: 1px solid #d88f9f;
+      cursor: pointer;
+      background: transparent;
+      transition: background 0.15s;
+    }
+
+    .p-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .p-pill.done {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .word-item {
+      display: flex;
+      gap: 14px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: flex-start;
+    }
+
+    .word-item:last-child { border-bottom: none; }
+
+    .num-badge {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .word-body { flex: 1; min-width: 0; }
+
+    .word-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .word-hy {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .level-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      letter-spacing: 0.3px;
+      border: 1px solid transparent;
+    }
+    .lvl-A1 { background: #e6f4ea; color: #137333; border-color: #b7e1c4; }
+    .lvl-A2 { background: #e8f0fe; color: #1967d2; border-color: #aecbfa; }
+    .lvl-B1 { background: #fef7e0; color: #b06000; border-color: #fdd663; }
+    .lvl-B2 { background: #fce8e6; color: #c5221f; border-color: #f6aea9; }
+
+    .word-tr {
+      font-size: 15px;
+      font-weight: 600;
+      color: #2f3545;
+      margin-bottom: 6px;
+    }
+
+    .example-box {
+      background: rgba(24, 29, 44, 0.03);
+      border-left: 2.5px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .ex-hy {
+      font-size: 15px;
+      color: var(--ink);
+      line-height: 1.38;
+      margin-bottom: 2px;
+    }
+
+    .ex-tr {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-nav {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-nav:hover:not(:disabled) {
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn-nav:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .footer {
+      background: var(--accent);
+      color: #fff;
+      text-align: center;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .footer::before, .footer::after {
+      content: "";
+      height: 1px;
+      width: 36px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="notebook">
+    <div class="spiral"></div>
+
+    <div class="content">
+      <div class="author-tag">Hazırlayan: mertcanozakbas</div>
+
+      <section id="coverView" class="cover">
+        <div class="cover-num">100</div>
+        <div class="cover-title">sınavlar için<br>önemli fiil</div>
+        <div class="cover-sub">
+          Doğu Ermenice YDS ve seviye sınavları için 301–400 arası fiiller; seviye rozeti, Türkçe anlamı ve örnek cümleleriyle.
+        </div>
+        <div id="coverDots" class="dots-grid"></div>
+        <button class="btn-primary" onclick="openPage(0)">Çalışmaya Başla (301–305)</button>
+      </section>
+
+      <section id="listView" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+        <div class="header">
+          <div class="header-title" onclick="showCover()" title="Kapağa Dön">Fiiller</div>
+          <div id="rangeText" class="header-range">301–305 / 400</div>
+        </div>
+        <div id="progressBar" class="progress-bar"></div>
+        <div id="wordList" class="word-list"></div>
+        <div class="nav-bar">
+          <button id="prevBtn" class="btn-nav" onclick="changePage(-1)">← Önceki</button>
+          <button class="btn-nav" onclick="showCover()">Kapak</button>
+          <button id="nextBtn" class="btn-nav" onclick="changePage(1)">Sonraki →</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">Doğu Ermenice Akademik Öğrenme</div>
+  </div>
+
+  <script>
+    const WORDS = [
+      { id: 301, hy: "հանգցնել", lvl: "B1", tr: "söndürmek", exHy: "Հրշեջները արագ հանգցրին կրակը։", exTr: "İtfaiyeciler yangını hızla söndürdü." },
+      { id: 302, hy: "նախընտրել", lvl: "B1", tr: "tercih etmek, yeğlemek", exHy: "Ես սուրճից ավելի թեյ եմ նախընտրում։", exTr: "Kahveden çok çayı tercih ederim." },
+      { id: 303, hy: "նախասիրել", lvl: "B2", tr: "tercih etmek, daha çok sevmek", exHy: "Նա նախասիրում է հանգիստ երեկոները։", exTr: "Sakin akşamları tercih eder." },
+      { id: 304, hy: "գերադասել", lvl: "B2", tr: "üstün tutmak, tercih etmek", exHy: "Ես գերադասում եմ քայլել, քան մեքենա վարել։", exTr: "Araba kullanmaktansa yürümeyi tercih ederim." },
+      { id: 305, hy: "հստակեցնել", lvl: "B2", tr: "netleştirmek, açıklığa kavuşturmak", exHy: "Մենք պետք է հստակեցնենք հանդիպման ժամը։", exTr: "Toplantı saatini netleştirmeliyiz." },
+      { id: 306, hy: "հոսել", lvl: "B1", tr: "akmak", exHy: "Գետը հանգիստ հոսում է հովտով։", exTr: "Nehir vadide sakin bir şekilde akıyor." },
+      { id: 307, hy: "կանխատեսել", lvl: "B2", tr: "öngörmek, tahmin etmek", exHy: "Դժվար է կանխատեսել վաղվա եղանակը։", exTr: "Yarınki havayı tahmin etmek zor." },
+      { id: 308, hy: "թերթել", lvl: "B2", tr: "sayfalarını çevirmek, gözden geçirmek", exHy: "Նա հանգիստ թերթում էր հին ամսագիրը։", exTr: "Eski derginin sayfalarını sakince çeviriyordu." },
+      { id: 309, hy: "վերլուծել", lvl: "B2", tr: "analiz etmek, çözümlemek", exHy: "Մենք մանրամասն վերլուծեցինք ստացված տվյալները։", exTr: "Elde edilen verileri ayrıntılı analiz ettik." },
+      { id: 310, hy: "գրանցել", lvl: "B1", tr: "kaydetmek, kayda geçirmek", exHy: "Ես գրանցեցի իմ անունը դասընթացին։", exTr: "Adımı kursa kaydettirdim." },
+      { id: 311, hy: "ապացուցել", lvl: "B1", tr: "kanıtlamak, ispatlamak", exHy: "Նա փաստերով ապացուցեց իր ճշմարտացիությունը։", exTr: "Kanıtlarla haklılığını ispatladı." },
+      { id: 312, hy: "հերքել", lvl: "B2", tr: "çürütmek, yalanlamak", exHy: "Նա կտրականապես հերքեց այդ լուրերը։", exTr: "Bu haberleri kesin bir dille yalanladı." },
+      { id: 313, hy: "ժամանակ տրամադրել", lvl: "B1", tr: "zaman ayırmak", exHy: "Պետք է ավելի շատ ժամանակ տրամադրել ընտանիքին։", exTr: "Aileye daha fazla zaman ayırmak gerekir." },
+      { id: 314, hy: "ժամանակ հատկացնել", lvl: "B2", tr: "zaman ayırmak, tahsis etmek", exHy: "Ես ամեն օր մեկ ժամ հատկացնում եմ կարդալուն։", exTr: "Her gün okumaya bir saat ayırıyorum." },
+      { id: 315, hy: "ժամանակ գտնել", lvl: "A2", tr: "zaman bulmak", exHy: "Հուսով եմ ժամանակ կգտնես ինձ այցելելու համար։", exTr: "Umarım beni ziyaret etmek için zaman bulursun." },
+      { id: 316, hy: "ժամանակ խնայել", lvl: "B1", tr: "zaman tasarrufu etmek", exHy: "Նոր ծրագիրը օգնում է ժամանակ խնայել։", exTr: "Yeni program zaman tasarrufu yapmaya yardımcı oluyor." },
+      { id: 317, hy: "ժամանակ վատնել", lvl: "B1", tr: "zaman harcamak, boşa harcamak", exHy: "Մի վատնիր քո թանկարժեք ժամանակը։", exTr: "Değerli zamanını boşa harcama." },
+      { id: 318, hy: "հիմնվել", lvl: "B2", tr: "dayanmak, temellenmek", exHy: "Այս տեսությունը հիմնվում է գիտական փաստերի վրա։", exTr: "Bu teori bilimsel gerçeklere dayanıyor." },
+      { id: 319, hy: "լարել", lvl: "B2", tr: "germek, akort etmek", exHy: "Երաժիշտը լարեց ջութակի լարերը։", exTr: "Müzisyen kemanın tellerini akort etti." },
+      { id: 320, hy: "լարվել", lvl: "B1", tr: "gerilmek, stres olmak", exHy: "Քննությունից առաջ նա մի քիչ լարվեց։", exTr: "Sınavdan önce biraz gerildi." },
+      { id: 321, hy: "հրատարակել", lvl: "B2", tr: "yayımlamak, neşretmek", exHy: "Հրատարակչությունը հրատարակեց նոր բառարան։", exTr: "Yayınevi yeni bir sözlük yayımladı." },
+      { id: 322, hy: "համոզվել", lvl: "B1", tr: "ikna olmak, emin olmak", exHy: "Ես համոզվեցի, որ նա ճիշտ է։", exTr: "Onun haklı olduğuna ikna oldum." },
+      { id: 323, hy: "համոզել", lvl: "B1", tr: "ikna etmek", exHy: "Ինձ հաջողվեց համոզել նրան գալ մեզ հետ։", exTr: "Onu bizimle gelmeye ikna etmeyi başardım." },
+      { id: 324, hy: "զոհաբերել", lvl: "B2", tr: "fedakârlık etmek, kurban etmek", exHy: "Ծնողները շատ բան են զոհաբերում երեխաների համար։", exTr: "Ebeveynler çocukları için çok şey feda eder." },
+      { id: 325, hy: "կապ հաստատել", lvl: "B1", tr: "bağlantı kurmak, iletişim kurmak", exHy: "Մենք արագ կապ հաստատեցինք մեր գործընկերների հետ։", exTr: "Ortaklarımızla hızlıca iletişim kurduk." },
+      { id: 326, hy: "սպառնալ", lvl: "B2", tr: "tehdit etmek, tehlike oluşturmak", exHy: "Անտառահատումը սպառնում է բնությանը։", exTr: "Ormansızlaşma doğayı tehdit ediyor." },
+      { id: 327, hy: "վախեցնել", lvl: "A2", tr: "korkutmak", exHy: "Բարձր ձայնը վախեցրեց փոքրիկ թռչունին։", exTr: "Yüksek ses küçük kuşu korkuttu." },
+      { id: 328, hy: "ամրապնդել", lvl: "B2", tr: "güçlendirmek, sağlamlaştırmak", exHy: "Այս հանդիպումը ամրապնդեց մեր բարեկամությունը։", exTr: "Bu görüşme dostluğumuzu güçlendirdi." },
+      { id: 329, hy: "զորացնել", lvl: "B2", tr: "güçlendirmek", exHy: "Կրթությունը զորացնում է հասարակությունը։", exTr: "Eğitim toplumu güçlendirir." },
+      { id: 330, hy: "թուլացնել", lvl: "B2", tr: "zayıflatmak, gevşetmek", exHy: "Հիվանդությունը թուլացրեց նրա օրգանիզմը։", exTr: "Hastalık vücudunu zayıflattı." },
+      { id: 331, hy: "մրցակցել", lvl: "B2", tr: "rekabet etmek, yarışmak", exHy: "Երկու ընկերությունները մրցակցում են շուկայում։", exTr: "İki şirket pazarda rekabet ediyor." },
+      { id: 332, hy: "ավելանալ", lvl: "B1", tr: "artmak, çoğalmak, eklenmek", exHy: "Վերջին տարում զբոսաշրջիկների թիվը ավելացել է։", exTr: "Son yılda turist sayısı arttı." },
+      { id: 333, hy: "արտացոլել", lvl: "B2", tr: "yansıtmak, aksettirmek", exHy: "Հայելին արտացոլում է սենյակի լույսը։", exTr: "Ayna odanın ışığını yansıtıyor." },
+      { id: 334, hy: "արտացոլվել", lvl: "B2", tr: "yansımak, aksetmek", exHy: "Նրա ուրախությունը արտացոլվում էր դեմքին։", exTr: "Sevinci yüzüne yansıyordu." },
+      { id: 335, hy: "թաքցնել", lvl: "B1", tr: "gizlemek, saklamak", exHy: "Նա չկարողացավ թաքցնել իր հուզմունքը։", exTr: "Heyecanını gizleyemedi." },
+      { id: 336, hy: "ծածկել", lvl: "A2", tr: "örtmek, kaplamak", exHy: "Ձյունը ծածկեց ամբողջ դաշտը։", exTr: "Kar tüm ovayı örttü." },
+      { id: 337, hy: "շտապել", lvl: "A2", tr: "acele etmek, hızlı davranmak", exHy: "Ես շտապում եմ, որովհետև դասը սկսվում է։", exTr: "Acele ediyorum çünkü ders başlıyor." },
+      { id: 338, hy: "դանդաղել", lvl: "B1", tr: "yavaşlamak", exHy: "Գնացքը դանդաղեց կայարան մտնելիս։", exTr: "Tren istasyona girerken yavaşladı." },
+      { id: 339, hy: "հետազոտել", lvl: "B2", tr: "araştırmak, incelemek", exHy: "Բժիշկները հետազոտում են նոր դեղամիջոցը։", exTr: "Doktorlar yeni ilacı araştırıyor." },
+      { id: 340, hy: "գիտակցել", lvl: "B2", tr: "idrak etmek, bilincine varmak", exHy: "Նա գիտակցեց իր արած սխալը։", exTr: "Yaptığı hatanın farkına vardı." },
+      { id: 341, hy: "ցուցադրել", lvl: "B1", tr: "sergilemek, göstermek", exHy: "Թանգարանում ցուցադրում են հին գորգեր։", exTr: "Müzede eski halılar sergileniyor." },
+      { id: 342, hy: "հնչել", lvl: "B1", tr: "ses çıkarmak, çalmak, tınlamak", exHy: "Զանգը հնչեց, և դասը սկսվեց։", exTr: "Zil çaldı ve ders başladı." },
+      { id: 343, hy: "հաճախել", lvl: "B1", tr: "sık sık gitmek, devam etmek", exHy: "Ես շաբաթական երեք անգամ հաճախում եմ լողավազան։", exTr: "Haftada üç kez yüzme havuzuna gidiyorum." },
+      { id: 344, hy: "պարզել", lvl: "B1", tr: "ortaya çıkarmak, netleştirmek", exHy: "Մենք պետք է պարզենք ճշմարտությունը։", exTr: "Gerçeği ortaya çıkarmalıyız." },
+      { id: 345, hy: "պարզաբանել", lvl: "B2", tr: "açıklamak, izah etmek", exHy: "Նա մանրամասն պարզաբանեց իր դիրքորոշումը։", exTr: "Tutumunu ayrıntılı olarak açıkladı." },
+      { id: 346, hy: "ծախսել", lvl: "A2", tr: "harcamak, tüketmek", exHy: "Ես շատ գումար չեմ ծախսում հագուստի վրա։", exTr: "Kıyafet için çok para harcamıyorum." },
+      { id: 347, hy: "վատնել", lvl: "B2", tr: "savurmak, israf etmek", exHy: "Պետք չէ իզուր վատնել էներգիան։", exTr: "Enerjiyi boşuna israf etmemek gerekir." },
+      { id: 348, hy: "պատահել", lvl: "A2", tr: "olmak, meydana gelmek, rastlamak", exHy: "Ի՞նչ է պատահել, ինչու՞ ես տխուր։", exTr: "Ne oldu, neden üzgünsün?" },
+      { id: 349, hy: "տեղի ունենալ", lvl: "B1", tr: "meydana gelmek, gerçekleşmek", exHy: "Համերգը տեղի կունենա մեծ դահլիճում։", exTr: "Konser büyük salonda gerçekleşecek." },
+      { id: 350, hy: "հանգստացնել", lvl: "B1", tr: "sakinleştirmek, yatıştırmak", exHy: "Մայրիկը հանգստացրեց լացող երեխային։", exTr: "Anne ağlayan çocuğu sakinleştirdi." },
+      { id: 351, hy: "անհանգստացնել", lvl: "B1", tr: "endişelendirmek, rahatsız etmek", exHy: "Ներողություն, չէի ուզում ձեզ անհանգստացնել։", exTr: "Özür dilerim, sizi rahatsız etmek istemedim." },
+      { id: 352, hy: "հուզել", lvl: "B2", tr: "heyecanlandırmak, duygulandırmak", exHy: "Այս ֆիլմը շատ հուզեց բոլոր հանդիսատեսներին։", exTr: "Bu film tüm izleyicileri çok duygulandırdı." },
+      { id: 353, hy: "դիմել", lvl: "B1", tr: "başvurmak, müracaat etmek", exHy: "Դուք կարող եք դիմել մեր գրասենյակ։", exTr: "Ofisimize başvurabilirsiniz." },
+      { id: 354, hy: "դիմակայել", lvl: "B2", tr: "direnmek, göğüs germek", exHy: "Նա քաջաբար դիմակայեց բոլոր դժվարություններին։", exTr: "Tüm zorluklara cesurca göğüs gerdi." },
+      { id: 355, hy: "հայտարարել", lvl: "B1", tr: "bildirmek, duyurmak", exHy: "Տնօրենը հայտարարեց մրցույթի արդյունքները։", exTr: "Müdür yarışmanın sonuçlarını duyurdu." },
+      { id: 356, hy: "ազդարարել", lvl: "B1", tr: "duyurmak, ilan etmek", exHy: "Զանգերը ազդարարեցին տոնի սկիզբը։", exTr: "Çanlar bayramın başlangıcını ilan etti." },
+      { id: 357, hy: "լրացնել", lvl: "B1", tr: "tamamlamak, doldurmak", exHy: "Խնդրում եմ, լրացրեք այս դիմումի ձևը։", exTr: "Lütfen bu başvuru formunu doldurun." },
+      { id: 358, hy: "համաձայնել", lvl: "A2", tr: "anlaşmak, uzlaşmak, razı olmak", exHy: "Ես լիովին համաձայնում եմ քո կարծիքին։", exTr: "Görüşüne tamamen katılıyorum." },
+      { id: 359, hy: "մերժել", lvl: "B1", tr: "reddetmek, kabul etmemek", exHy: "Նա քաղաքավարի մերժեց հրավերը։", exTr: "Daveti nazikçe reddetti." },
+      { id: 360, hy: "ամաչել", lvl: "A2", tr: "utanmak, mahcup olmak", exHy: "Փոքրիկը ամաչում է անծանոթներից։", exTr: "Küçük çocuk yabancılardan utanıyor." },
+      { id: 361, hy: "համապատասխանել", lvl: "B2", tr: "uygun olmak, denk gelmek, uymak", exHy: "Այս թեկնածուն լիովին համապատասխանում է պահանջներին։", exTr: "Bu aday gereksinimlere tamamen uyuyor." },
+      { id: 362, hy: "տեղեկացնել", lvl: "B1", tr: "bilgilendirmek, haber vermek", exHy: "Խնդրում եմ, նախապես տեղեկացրեք մեզ ձեր գալու մասին։", exTr: "Lütfen gelişinizi bize önceden bildirin." },
+      { id: 363, hy: "իրազեկել", lvl: "B2", tr: "bilgilendirmek, haberdar etmek", exHy: "Կազմակերպությունը իրազեկում է քաղաքացիներին իրենց իրավունքների մասին։", exTr: "Kurum vatandaşları hakları konusunda bilgilendiriyor." },
+      { id: 364, hy: "համառել", lvl: "B2", tr: "inat etmek, direnmek", exHy: "Մի համառիր, լսիր խորհուրդս։", exTr: "İnat etme, tavsiyemi dinle." },
+      { id: 365, hy: "բաժանել", lvl: "A2", tr: "bölmek, ayırmak, paylaştırmak", exHy: "Նա խնձորը հավասար բաժանեց երեխաներին։", exTr: "Elmayı çocuklara eşit olarak paylaştırdı." },
+      { id: 366, hy: "հուզվել", lvl: "B1", tr: "duygulanmak, heyecanlanmak", exHy: "Ես շատ հուզվեցի նրա ջերմ խոսքերից։", exTr: "Onun sıcak sözlerinden çok duygulandım." },
+      { id: 367, hy: "ընկալել", lvl: "B2", tr: "algılamak, kavramak, idrak etmek", exHy: "Յուրաքանչյուր մարդ յուրովի է ընկալում արվեստը։", exTr: "Her insan sanatı kendine göre algılar." },
+      { id: 368, hy: "պարունակել", lvl: "B1", tr: "içermek, kapsamak, barındırmak", exHy: "Այս միրգը շատ վիտամիններ է պարունակում։", exTr: "Bu meyve çok fazla vitamin içerir." },
+      { id: 369, hy: "պատկերացնել", lvl: "B1", tr: "hayal etmek, zihinde canlandırmak", exHy: "Չեմ կարող պատկերացնել կյանքը առանց երաժշտության։", exTr: "Müziksiz bir hayat hayal edemiyorum." },
+      { id: 370, hy: "կապվել", lvl: "B1", tr: "bağlanmak, irtibata geçmek", exHy: "Անհրաժեշտության դեպքում կապվեք մեզ հետ։", exTr: "Gerekirse bizimle iletişime geçin." },
+      { id: 371, hy: "կապել", lvl: "A2", tr: "bağlamak, birleştirmek", exHy: "Երեխան սովորեց կապել իր կոշիկի քուղերը։", exTr: "Çocuk ayakkabı bağcıklarını bağlamayı öğrendi." },
+      { id: 372, hy: "արագացնել", lvl: "B1", tr: "hızlandırmak, çabuklaştırmak", exHy: "Մենք պետք է արագացնենք այս գործընթացը։", exTr: "Bu süreci hızlandırmalıyız." },
+      { id: 373, hy: "աշխուժացնել", lvl: "B2", tr: "canlandırmak, hızlandırmak", exHy: "Երաժշտությունը աշխուժացրեց երեկույթը։", exTr: "Müzik partiyi canlandırdı." },
+      { id: 374, hy: "դանդաղեցնել", lvl: "B1", tr: "yavaşlatmak", exHy: "Վարորդը դանդաղեցրեց մեքենայի ընթացքը։", exTr: "Sürücü arabanın hızını yavaşlattı." },
+      { id: 375, hy: "զուգակցել", lvl: "B1", tr: "birleştirmek, harmanlamak, eşleştirmek", exHy: "Նա հաջողությամբ զուգակցում է ուսումը և աշխատանքը։", exTr: "Eğitimi ve işi başarıyla birleştiriyor." },
+      { id: 376, hy: "ապավինել", lvl: "B1", tr: "sığınmak, güvenmek", exHy: "Դժվար պահին մարդը ապավինում է ընկերներին։", exTr: "Zor anda insan arkadaşlarına güvenir." },
+      { id: 377, hy: "կիրառել", lvl: "B2", tr: "uygulamak, hayata geçirmek", exHy: "Մենք կիրառում ենք ուսուցման նոր մեթոդներ։", exTr: "Yeni öğretim yöntemleri uyguluyoruz." },
+      { id: 378, hy: "նվիրել", lvl: "A2", tr: "adamak, ithaf etmek, hediye etmek", exHy: "Ես քրոջս ծննդյան օրը գիրք նվիրեցի։", exTr: "Kız kardeşime doğum gününde kitap hediye ettim." },
+      { id: 379, hy: "խոչընդոտել", lvl: "B2", tr: "engellemek, köstek olmak", exHy: "Վատ եղանակը խոչընդոտեց մեր ճանապարհորդությանը։", exTr: "Kötü hava yolculuğumuzu engelledi." },
+      { id: 380, hy: "հանել", lvl: "A1", tr: "çıkarmak", exHy: "Տուն մտնելիս մենք հանում ենք մեր կոշիկները։", exTr: "Eve girerken ayakkabılarımızı çıkarıyoruz." },
+      { id: 381, hy: "պնդել", lvl: "B2", tr: "iddia etmek, ısrar etmek, savunmak", exHy: "Նա պնդում է, որ ինքը ճիշտ է։", exTr: "Haklı olduğunu iddia ediyor." },
+      { id: 382, hy: "տիրել", lvl: "B2", tr: "hükmetmek, egemen olmak, hakim olmak", exHy: "Սենյակում տիրում էր կատարյալ լռություն։", exTr: "Odada tam bir sessizlik hakimdi." },
+      { id: 383, hy: "իշխել", lvl: "B2", tr: "hükmetmek, yönetmek", exHy: "Թագավորը երկար տարիներ իշխեց երկրում։", exTr: "Kral ülkede uzun yıllar hüküm sürdü." },
+      { id: 384, hy: "կազմել", lvl: "B1", tr: "oluşturmak, kurmak, düzenlemek", exHy: "Մենք կազմեցինք մեր աշխատանքային պլանը։", exTr: "Çalışma planımızı oluşturduk." },
+      { id: 385, hy: "ձևավորել", lvl: "B2", tr: "şekillendirmek, oluşturmak", exHy: "Կարդալը ձևավորում է մարդու աշխարհայացքը։", exTr: "Okumak insanın dünya görüşünü şekillendirir." },
+      { id: 386, hy: "քանդել", lvl: "B1", tr: "yıkmak, bozmak, dağıtmak", exHy: "Շինարարները քանդեցին հին պատը։", exTr: "İnşaatçılar eski duvarı yıktı." },
+      { id: 387, hy: "մատակարարել", lvl: "B2", tr: "tedarik etmek, sağlamak", exHy: "Այս գործարանը էլեկտրաէներգիա է մատակարարում քաղաքին։", exTr: "Bu fabrika şehre elektrik sağlıyor." },
+      { id: 388, hy: "համաձայնվել", lvl: "A2", tr: "kabul etmek, aynı fikirde olmak", exHy: "Նա համաձայնվեց օգնել մեզ։", exTr: "Bize yardım etmeyi kabul etti." },
+      { id: 389, hy: "ներողություն խնդրել", lvl: "A1", tr: "özür dilemek", exHy: "Ես ներողություն խնդրեցի ուշանալու համար։", exTr: "Geç kaldığım için özür diledim." },
+      { id: 390, hy: "խնդրել", lvl: "A1", tr: "rica etmek, istemek", exHy: "Ես խնդրում եմ քեզ մի քիչ սպասել։", exTr: "Senden biraz beklemeni rica ediyorum." },
+      { id: 391, hy: "ուզենալ ուտել", lvl: "A1", tr: "acıkmak (yemek istemek)", exHy: "Ես շատ եմ ուզում ուտել, արի ճաշենք։", exTr: "Çok acıktım, hadi yemek yiyelim." },
+      { id: 392, hy: "պարծենալ", lvl: "B1", tr: "övünmek", exHy: "Նա սիրում է պարծենալ իր հաջողություններով։", exTr: "Başarılarıyla övünmeyi sever." },
+      { id: 393, hy: "ուզենալ խմել", lvl: "A1", tr: "susamak (içmek istemek)", exHy: "Շոգ է, ես սառը ջուր եմ ուզում խմել։", exTr: "Hava sıcak, soğuk su içmek istiyorum." },
+      { id: 394, hy: "կոտրել", lvl: "A2", tr: "kırmak, parçalara ayırmak", exHy: "Քամին կոտրեց ծառի մեծ ճյուղը։", exTr: "Rüzgar ağacın büyük dalını kırdı." },
+      { id: 395, hy: "կանչել", lvl: "A1", tr: "çağırmak", exHy: "Մայրիկը երեխաներին տուն կանչեց։", exTr: "Anne çocukları eve çağırdı." },
+      { id: 396, hy: "իջնել", lvl: "A1", tr: "inmek", exHy: "Մենք երկրորդ կանգառում իջանք ավտոբուսից։", exTr: "İkinci durakta otobüsten indik." },
+      { id: 397, hy: "գանգատվել", lvl: "B1", tr: "şikâyet etmek", exHy: "Նա հաճախ է գանգատվում գլխացավից։", exTr: "Sık sık baş ağrısından şikâyet eder." },
+      { id: 398, hy: "շփոթել", lvl: "A2", tr: "karıştırmak, kafasını karıştırmak", exHy: "Ես շփոթեցի նրանց անունները։", exTr: "Onların isimlerini karıştırdım." },
+      { id: 399, hy: "արժենալ", lvl: "A2", tr: "mal olmak, değerinde olmak", exHy: "Ի՞նչ արժե այս գիրքը։", exTr: "Bu kitabın fiyatı ne kadar?" },
+      { id: 400, hy: "հույս դնել", lvl: "B1", tr: "güvenmek, bel bağlamak", exHy: "Դու միշտ կարող ես հույս դնել ինձ վրա։", exTr: "Bana her zaman güvenebilirsin." }
+    ];
+
+    const PER_PAGE = 5;
+    const TOTAL_PAGES = Math.ceil(WORDS.length / PER_PAGE);
+    let currentPage = 0;
+
+    function initCover() {
+      const grid = document.getElementById("coverDots");
+      grid.innerHTML = "";
+      for (let i = 0; i < TOTAL_PAGES; i++) {
+        const dot = document.createElement("div");
+        dot.className = "dot" + (i % 6 === 0 ? " filled" : "");
+        dot.title = `${WORDS[i * PER_PAGE].id}–${WORDS[Math.min((i + 1) * PER_PAGE - 1, WORDS.length - 1)].id}`;
+        dot.onclick = () => openPage(i);
+        grid.appendChild(dot);
+      }
+    }
+
+    function showCover() {
+      document.getElementById("coverView").classList.remove("hidden");
+      document.getElementById("listView").classList.add("hidden");
+    }
+
+    function openPage(pageIndex) {
+      currentPage = Math.max(0, Math.min(TOTAL_PAGES - 1, pageIndex));
+      document.getElementById("coverView").classList.add("hidden");
+      document.getElementById("listView").classList.remove("hidden");
+      renderPage();
+    }
+
+    function changePage(delta) {
+      openPage(currentPage + delta);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderPage() {
+      const start = currentPage * PER_PAGE;
+      const slice = WORDS.slice(start, start + PER_PAGE);
+
+      document.getElementById("rangeText").textContent =
+        `${slice[0].id}–${slice[slice.length - 1].id} / ${WORDS[WORDS.length - 1].id}`;
+
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = "";
+      for (let i = 0; i < TOTAL_PAGES; i++) {
+        const pill = document.createElement("div");
+        pill.className = "p-pill";
+        if (i === currentPage) pill.classList.add("active");
+        else if (i < currentPage) pill.classList.add("done");
+        pill.onclick = () => openPage(i);
+        bar.appendChild(pill);
+      }
+
+      const list = document.getElementById("wordList");
+      list.innerHTML = slice.map(w => `
+        <article class="word-item">
+          <div class="num-badge">${w.id}</div>
+          <div class="word-body">
+            <div class="word-top">
+              <span class="word-hy hy">${w.hy}</span>
+              <span class="level-badge lvl-${w.lvl}">${w.lvl}</span>
+            </div>
+            <div class="word-tr">${w.tr}</div>
+            <div class="example-box">
+              <div class="ex-hy hy">${w.exHy}</div>
+              <div class="ex-tr">${w.exTr}</div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      document.getElementById("prevBtn").disabled = currentPage === 0;
+      document.getElementById("nextBtn").disabled = currentPage === TOTAL_PAGES - 1;
+    }
+
+    initCover();
+  </script>
+</body>
+</html>
