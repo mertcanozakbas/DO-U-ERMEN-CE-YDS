@@ -19,6 +19,7 @@
       --green: #9bd6bd;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0; min-height: 100vh; color: var(--text);
       background: radial-gradient(ellipse at 15% 0%, #1b3150 0%, transparent 42%), var(--bg);
@@ -275,16 +276,6 @@
           <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
           <span class="open">Uygulamayı aç →</span>
         </a>
-
-        <!--
-          YENİ FİİL UYGULAMASI EKLEME ŞABLONU:
-          <a class="app" href="./fiiller/401-500-fiiller.html">
-            <div class="icon" aria-hidden="true">📚</div>
-            <h3>401-500 Fiiller</h3>
-            <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
-            <span class="open">Uygulamayı aç →</span>
-          </a>
-        -->
       </div>
 
       <!-- İSİMLER -->
@@ -293,16 +284,6 @@
           <strong>Yakında eklenecek</strong>
           Bu bölümdeki Doğu Ermenice isim çalışma uygulamaları <code>./isimler/</code> klasörüne eklendikçe burada listelenecektir.
         </div>
-
-        <!--
-          YENİ İSİM UYGULAMASI EKLEME ŞABLONU (yukarıdaki .empty kutusunu silip ekleyin):
-          <a class="app" href="./isimler/1-100-isimler.html">
-            <div class="icon" aria-hidden="true">📘</div>
-            <h3>1-100 İsimler</h3>
-            <p>Doğu Ermenice isim kelimeleri çalışma uygulaması.</p>
-            <span class="open">Uygulamayı aç →</span>
-          </a>
-        -->
       </div>
 
       <!-- SIFATLAR -->
@@ -311,16 +292,6 @@
           <strong>Yakında eklenecek</strong>
           Bu bölümdeki Doğu Ermenice sıfat çalışma uygulamaları <code>./sifatlar/</code> klasörüne eklendikçe burada listelenecektir.
         </div>
-
-        <!--
-          YENİ SIFAT UYGULAMASI EKLEME ŞABLONU (yukarıdaki .empty kutusunu silip ekleyin):
-          <a class="app" href="./sifatlar/1-100-sifatlar.html">
-            <div class="icon" aria-hidden="true">📙</div>
-            <h3>1-100 Sıfatlar</h3>
-            <p>Doğu Ermenice sıfat kelimeleri çalışma uygulaması.</p>
-            <span class="open">Uygulamayı aç →</span>
-          </a>
-        -->
       </div>
 
       <!-- ZARFLAR -->
@@ -329,16 +300,6 @@
           <strong>Yakında eklenecek</strong>
           Bu bölümdeki Doğu Ermenice zarf çalışma uygulamaları <code>./zarflar/</code> klasörüne eklendikçe burada listelenecektir.
         </div>
-
-        <!--
-          YENİ ZARF UYGULAMASI EKLEME ŞABLONU (yukarıdaki .empty kutusunu silip ekleyin):
-          <a class="app" href="./zarflar/1-100-zarflar.html">
-            <div class="icon" aria-hidden="true">📗</div>
-            <h3>1-100 Zarflar</h3>
-            <p>Doğu Ermenice zarf kelimeleri çalışma uygulaması.</p>
-            <span class="open">Uygulamayı aç →</span>
-          </a>
-        -->
       </div>
     </section>
 
@@ -348,16 +309,19 @@
   </main>
 
   <script>
-    function initTabGroup(tabList, panelList) {
+    function initTabGroup(tabList, panelList, activeDisplay = '') {
       function activateTab(index, shouldFocus = false) {
         tabList.forEach((tab, i) => {
           const selected = i === index;
           tab.setAttribute('aria-selected', String(selected));
           tab.tabIndex = selected ? 0 : -1;
           panelList[i].hidden = !selected;
+          panelList[i].style.display = selected ? activeDisplay : 'none';
         });
         if (shouldFocus) tabList[index].focus();
       }
+
+      activateTab(0, false);
 
       tabList.forEach((tab, index) => {
         tab.addEventListener('click', () => activateTab(index, false));
@@ -381,7 +345,8 @@
       [
         document.getElementById('reading-panel'),
         document.getElementById('vocabulary-panel')
-      ]
+      ],
+      'block'
     );
 
     initTabGroup(
@@ -396,7 +361,8 @@
         document.getElementById('nouns-panel'),
         document.getElementById('adjectives-panel'),
         document.getElementById('adverbs-panel')
-      ]
+      ],
+      'grid'
     );
   </script>
 </body>
