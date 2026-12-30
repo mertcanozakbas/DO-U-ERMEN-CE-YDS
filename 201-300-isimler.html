@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doğu Ermenice İsimler (201–300)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #ece8e1;
+      --bg-page: #fcfaf7;
+      --text-main: #181d2c;
+      --text-muted: #555c6e;
+      --accent: #c9184a;
+      --accent-dark: #a0133b;
+      --divider: #f1cdd6;
+      --card-bg: #f6f2eb;
+      --shadow: 0 18px 40px rgba(24, 29, 44, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+    }
+
+    .notebook {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      min-height: 680px;
+      background-color: var(--bg-page);
+      border-radius: 6px 14px 14px 6px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #dfd8cd;
+    }
+
+    /* Sol kenar siyah çizgili defter spirali */
+    .spiral-column {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 34px;
+      background: linear-gradient(90deg, #e5dfd5 0%, #fcfaf7 100%);
+      border-right: 1px solid var(--divider);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+      padding: 24px 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .spiral-ring {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #d6d0c5;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.28);
+    }
+
+    .spiral-ring::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -18px;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 5px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #3a3f4b 0%, #111318 100%);
+      box-shadow: 0 2px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .page-inner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 28px 20px 56px;
+    }
+
+    /* Üst imza */
+    .author-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed var(--divider);
+      margin-bottom: 18px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .author-bar span {
+      color: var(--accent);
+      margin-left: 4px;
+      font-weight: 700;
+    }
+
+    /* Kapak Ekranı */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .cover-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px 10px;
+    }
+
+    .cover-category {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background-color: #fae3ea;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .cover-total {
+      font-size: 4.5rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--accent);
+      margin-bottom: 6px;
+      letter-spacing: -0.03em;
+    }
+
+    .cover-total-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .cover-title {
+      font-size: 1.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .cover-desc {
+      max-width: 480px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+
+    .dot-grid-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .dot-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+      padding: 14px 18px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--divider);
+      border-radius: 10px;
+    }
+
+    .dot-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background-color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      position: relative;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dot-btn:hover {
+      background-color: var(--accent);
+      color: #fff;
+      transform: scale(1.15);
+    }
+
+    .dot-btn.visited {
+      background-color: #f4bccb;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px 34px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 6px 16px rgba(201, 24, 74, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Liste Ekranı */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .list-category {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+    }
+
+    .list-range {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: #fae3ea;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #ede6dc;
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 18px;
+      border: 1px solid var(--divider);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      width: 5%;
+      transition: width 0.25s ease;
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .word-card {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .word-card:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .word-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .word-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 28px;
+    }
+
+    .armenian-word {
+      font-family: "Sylfaen", "Noto Serif Armenian", serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .badge-A1 { background-color: #2b8a3e; }
+    .badge-A2 { background-color: #0ca678; }
+    .badge-A2-B1 { background-color: #1098ad; }
+    .badge-B1 { background-color: #1971c2; }
+    .badge-B1-B2 { background-color: #5f3dc4; }
+    .badge-B2 { background-color: #c2255c; }
+    .badge-C1 { background-color: #9c1a1c; }
+
+    .word-meaning {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #2d3446;
+      margin-left: 38px;
+      margin-bottom: 8px;
+    }
+
+    .example-box {
+      margin-left: 38px;
+      padding: 8px 12px;
+      border-left: 3px solid var(--accent);
+      background-color: var(--card-bg);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .armenian-sentence {
+      font-family: "Sylfaen", "Noto Serif Armenian", serif;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      line-height: 1.5;
+      margin-bottom: 3px;
+    }
+
+    .turkish-sentence {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Alt navigasyon butonları */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--divider);
+      gap: 10px;
+    }
+
+    .btn-nav {
+      padding: 9px 18px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--accent);
+      background-color: transparent;
+      color: var(--accent);
+      transition: all 0.15s ease;
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      border-color: #b5bcc7;
+      color: #7c8492;
+    }
+
+    .btn-nav.home-btn {
+      background-color: #fae3ea;
+      border-color: var(--accent);
+    }
+
+    .page-indicator {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Alt Bordo Bant */
+    .footer-band {
+      background-color: var(--accent);
+      color: #fff;
+      text-align: center;
+      padding: 11px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 600px) {
+      .page-inner {
+        padding: 14px 16px 16px 42px;
+      }
+      .spiral-column {
+        width: 26px;
+      }
+      .spiral-ring {
+        width: 12px;
+        height: 12px;
+      }
+      .spiral-ring::before {
+        width: 22px;
+        left: -14px;
+      }
+      .cover-total {
+        font-size: 3.4rem;
+      }
+      .cover-title {
+        font-size: 1.45rem;
+      }
+      .dot-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .word-meaning,
+      .example-box {
+        margin-left: 0;
+      }
+      .armenian-word {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="notebook">
+    <div class="spiral-column" aria-hidden="true">
+      <div class="spiral-ring"></div><div class="spiral-ring"></div>
+      <div class="spiral-ring"></div><div class="spiral-ring"></div>
+      <div class="spiral-ring"></div><div class="spiral-ring"></div>
+      <div class="spiral-ring"></div><div class="spiral-ring"></div>
+      <div class="spiral-ring"></div><div class="spiral-ring"></div>
+      <div class="spiral-ring"></div><div class="spiral-ring"></div>
+      <div class="spiral-ring"></div><div class="spiral-ring"></div>
+      <div class="spiral-ring"></div><div class="spiral-ring"></div>
+    </div>
+
+    <div class="page-inner">
+      <div class="author-bar">
+        Hazırlayan: <span>mertcanozakbas</span>
+      </div>
+
+      <!-- KAPAK EKRANI -->
+      <section id="coverView" class="view active">
+        <div class="cover-content">
+          <div class="cover-category">İSİMLER • 3. PAKET</div>
+          <div class="cover-total">100</div>
+          <div class="cover-total-label">Bu Paketteki Kelime (201–300)</div>
+          <h1 class="cover-title">Doğu Ermenice İsimler</h1>
+          <p class="cover-desc">
+            700 kelimelik akademik isim listesinin 201–300 aralığını içeren bu defterde her kelime özgün Ermeni alfabesi, seviye rozeti, Türkçe karşılığı ve örnek cümlesiyle 5'erli sayfalar halinde sunulmuştur.
+          </p>
+
+          <div class="dot-grid-title">Sayfa Seçici (Her Nokta 1 Sayfa / 5 Kelime)</div>
+          <div id="dotGrid" class="dot-grid"></div>
+
+          <button id="startBtn" class="btn-primary">Çalışmaya Başla</button>
+        </div>
+      </section>
+
+      <!-- LİSTE EKRANI -->
+      <section id="listView" class="view">
+        <div class="list-header">
+          <div class="list-category">İSİMLER</div>
+          <div id="rangeDisplay" class="list-range">201–205 / 300</div>
+        </div>
+
+        <div id="progressTrack" class="progress-track" title="İlerlemek için tıklayın">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div id="wordList" class="word-list"></div>
+
+        <div class="nav-bar">
+          <button id="prevBtn" class="btn-nav">Önceki</button>
+          <button id="homeBtn" class="btn-nav home-btn">Kapak</button>
+          <button id="nextBtn" class="btn-nav">Sonraki</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer-band">Doğu Ermenice Akademik Öğrenme</div>
+  </div>
+
+  <script>
+    const WORDS = [
+      { id: 201, hy: "հետաքրքրություն", lvl: "B1", tr: "ilgi, merak", exHy: "Ես մեծ հետաքրքրությամբ լսեցի նրա պատմությունը։", exTr: "Onun hikayesini büyük bir ilgiyle dinledim." },
+      { id: 202, hy: "հարթակ", lvl: "B2", tr: "platform, kürsü, zemin", exHy: "Այս թվային հարթակը օգնում է սովորել օտար լեզուներ։", exTr: "Bu dijital platform yabancı dil öğrenmeye yardımcı oluyor." },
+      { id: 203, hy: "մոլորակ", lvl: "B1", tr: "gezegen", exHy: "Երկիրը մեր արեգակնային համակարգի ամենագեղեցիկ մոլորակն է։", exTr: "Dünya güneş sistemimizin en güzel gezegenidir." },
+      { id: 204, hy: "տիեզերք", lvl: "B1", tr: "uzay, evren", exHy: "Մարդիկ միշտ ձգտել են բացահայտել տիեզերքի գաղտնիքները։", exTr: "İnsanlar her zaman uzayın sırlarını keşfetmeye çalışmıştır." },
+      { id: 205, hy: "արբանյակ", lvl: "B2", tr: "uydu", exHy: "Լուսինը Երկրի միակ բնական արբանյակն է։", exTr: "Ay, Dünya'nın tek doğal uydusudur." },
+      { id: 206, hy: "աստղ", lvl: "A2", tr: "yıldız", exHy: "Գիշերային երկնքում փայլում էին հազարավոր աստղեր։", exTr: "Gece gökyüzünde binlerce yıldız parlıyordu." },
+      { id: 207, hy: "փորձագետ", lvl: "B2", tr: "uzman, bilirkişi", exHy: "Տնտեսական փորձագետը ներկայացրեց իր կանխատեսումները։", exTr: "Ekonomi uzmanı öngörülerini sundu." },
+      { id: 208, hy: "փորձ", lvl: "B1", tr: "deneyim, tecrübe", exHy: "Այս աշխատանքը ինձ տվեց մեծ փորձ։", exTr: "Bu iş bana büyük bir deneyim kazandırdı." },
+      { id: 209, hy: "անփորձ", lvl: "B1", tr: "deneyimsiz, tecrübesiz", exHy: "Թեև նա անփորձ է, բայց շատ արագ է սովորում։", exTr: "Deneyimsiz olmasına rağmen çok hızlı öğreniyor." },
+      { id: 210, hy: "նախագիծ", lvl: "B2", tr: "proje, tasarı, plan, taslak", exHy: "Մեր թիմը պատրաստեց նոր շենքի նախագիծը։", exTr: "Ekibimiz yeni binanın projesini hazırladı." },
+      { id: 211, hy: "ջանք", lvl: "B1", tr: "çaba, gayret, emek", exHy: "Մեծ ջանքերի շնորհիվ մենք հասանք մեր նպատակին։", exTr: "Büyük çabalar sayesinde hedefimize ulaştık." },
+      { id: 212, hy: "երևույթ", lvl: "B2", tr: "olgu, fenomen, olay", exHy: "Ծիածանը բնության շատ գեղեցիկ երևույթ է։", exTr: "Gökkuşağı doğanın çok güzel bir olgusudur." },
+      { id: 213, hy: "հարստություն", lvl: "B1", tr: "zenginlik, refah", exHy: "Գիտելիքը մարդու ամենամեծ հարստությունն է։", exTr: "Bilgi insanın en büyük zenginliğidir." },
+      { id: 214, hy: "հոսք", lvl: "B2", tr: "akış, akıntı, akım", exHy: "Քաղաքում մեծացել է զբոսաշրջիկների հոսքը։", exTr: "Şehirde turist akışı arttı." },
+      { id: 215, hy: "առարկա", lvl: "B1", tr: "nesne, konu, cisim", exHy: "Դպրոցում իմ ամենասիրելի առարկան մաթեմատիկան է։", exTr: "Okuldaki en sevdiğim ders matematiktir." },
+      { id: 216, hy: "բովանդակություն", lvl: "B2", tr: "içerik, muhteva", exHy: "Այս ֆիլմի բովանդակությունը շատ խորն է և հուզիչ։", exTr: "Bu filmin içeriği çok derin ve dokunaklıdır." },
+      { id: 217, hy: "իրավիճակ", lvl: "B1", tr: "durum, vaziyet, hal", exHy: "Ներկայիս իրավիճակը պահանջում է հանգիստ որոշումներ։", exTr: "Mevcut durum sakin kararlar almayı gerektiriyor." },
+      { id: 218, hy: "վիճակ", lvl: "B1", tr: "durum, hal, vaziyet", exHy: "Հիվանդի վիճակը բարելավվել է բուժումից հետո։", exTr: "Hastanın durumu tedaviden sonra iyileşti." },
+      { id: 219, hy: "փուլ", lvl: "B2", tr: "aşama, safha, evre", exHy: "Շինարարության առաջին փուլը հաջողությամբ ավարտվեց։", exTr: "İnşaatın ilk aşaması başarıyla tamamlandı." },
+      { id: 220, hy: "շրջան", lvl: "B1", tr: "dönem, evre, periyot; bölge, ilçe", exHy: "Գարունը տարվա ամենագեղեցիկ շրջանն է։", exTr: "İlkbahar yılın en güzel dönemidir." },
+      { id: 221, hy: "ինքնակրթություն", lvl: "B2", tr: "öz eğitim, kendi kendini eğitme", exHy: "Ինքնակրթությունը օգնում է մշտապես զարգանալ։", exTr: "Öz eğitim sürekli gelişmeye yardımcı olur." },
+      { id: 222, hy: "ինքնազարգացում", lvl: "B2", tr: "kişisel gelişim / öz gelişim", exHy: "Երիտասարդները մեծ ուշադրություն են դարձնում ինքնազարգացմանը։", exTr: "Gençler kişisel gelişime büyük önem veriyorlar." },
+      { id: 223, hy: "սուվերենություն", lvl: "C1", tr: "egemenlik", exHy: "Յուրաքանչյուր պետություն պաշտպանում է իր սուվերենությունը։", exTr: "Her devlet kendi egemenliğini korur." },
+      { id: 224, hy: "ինքնիշխանություն", lvl: "C1", tr: "egemenlik, bağımsızlık", exHy: "Երկրի ինքնիշխանությունը անձեռնմխելի արժեք է։", exTr: "Ülkenin egemenliği dokunulmaz bir değerdir." },
+      { id: 225, hy: "հիմք", lvl: "B1", tr: "temel, esas", exHy: "Փոխադարձ վստահությունը ամուր ընկերության հիմքն է։", exTr: "Karşılıklı güven sağlam bir dostluğun temelidir." },
+      { id: 226, hy: "ամսագիր", lvl: "A2", tr: "dergi", exHy: "Ես ամեն ամիս գնում եմ այս գիտական ամսագիրը։", exTr: "Her ay bu bilim dergisini satın alıyorum." },
+      { id: 227, hy: "զոհաբերություն", lvl: "B2", tr: "fedakarlık, özveri", exHy: "Հանուն ընտանիքի նա պատրաստ էր ցանկացած զոհաբերության։", exTr: "Ailesi uğruna her türlü fedakarlığa hazırdı." },
+      { id: 228, hy: "գնահատական", lvl: "B1", tr: "değerlendirme, not, puan", exHy: "Նա ստացավ բարձր գնահատական քննությունից։", exTr: "Sınavdan yüksek bir not aldı." },
+      { id: 229, hy: "վստահություն", lvl: "B1", tr: "güven, inanç, itimat", exHy: "Մեր միջև կա լիակատար վստահություն։", exTr: "Aramızda tam bir güven vardır." },
+      { id: 230, hy: "օրակարգ", lvl: "B2", tr: "gündem", exHy: "Ժողովի օրակարգում կա երեք կարևոր հարց։", exTr: "Toplantının gündeminde üç önemli konu var." },
+      { id: 231, hy: "գրագիտություն", lvl: "B2", tr: "okuryazarlık", exHy: "Թվային գրագիտությունը անհրաժեշտ է ժամանակակից աշխարհում։", exTr: "Dijital okuryazarlık modern dünyada gereklidir." },
+      { id: 232, hy: "հաճախորդ", lvl: "B1", tr: "müşteri", exHy: "Մենք միշտ ուշադիր ենք մեր հաճախորդների ցանկություններին։", exTr: "Müşterilerimizin isteklerine her zaman özen gösteririz." },
+      { id: 233, hy: "հեքիաթ", lvl: "A2", tr: "hikaye, masal", exHy: "Տատիկը երեկոյան երեխաներին պատմեց մի հետաքրքիր հեքիաթ։", exTr: "Büyükanne akşam çocuklara ilginç bir masal anlattı." },
+      { id: 234, hy: "բարություն", lvl: "B1", tr: "iyilik, lütuf, hoşgörü", exHy: "Բարությունը միշտ հաղթում է չարությանը։", exTr: "İyilik her zaman kötülüğü yener." },
+      { id: 235, hy: "չարություն", lvl: "B1", tr: "kötülük", exHy: "Նրա սրտում երբեք չարություն չկար։", exTr: "Kalbinde asla kötülük yoktu." },
+      { id: 236, hy: "գաղափար", lvl: "B1", tr: "fikir, düşünce, görüş, kavram", exHy: "Դա հրաշալի գաղափար է հանգստյան օրերի համար։", exTr: "Bu, hafta sonu için harika bir fikir." },
+      { id: 237, hy: "միտք", lvl: "B1", tr: "düşünce, akıl, fikir", exHy: "Ինձ մոտ մի հետաքրքիր միտք ծագեց։", exTr: "Aklıma ilginç bir fikir geldi." },
+      { id: 238, hy: "տեսակետ", lvl: "B2", tr: "bakış açısı, görüş", exHy: "Ես հարգում եմ քո տեսակետը, թեև համաձայն չեմ։", exTr: "Katılmasam da senin bakış açına saygı duyuyorum." },
+      { id: 239, hy: "փաստ", lvl: "B1", tr: "kanıt, delil, gerçek", exHy: "Դա անհերքելի փաստ է, որը բոլորը գիտեն։", exTr: "Bu, herkesin bildiği inkar edilemez bir gerçektir." },
+      { id: 240, hy: "պահ", lvl: "A2", tr: "an, lahza, kısa süre", exHy: "Մի պահ սպասեք, ես հիմա կբերեմ գիրքը։", exTr: "Bir an bekleyin, şimdi kitabı getireceğim." },
+      { id: 241, hy: "վայրկյան", lvl: "A2", tr: "saniye, an", exHy: "Մեկ րոպեն ունի վաթսուն վայրկյան։", exTr: "Bir dakikada altmış saniye vardır." },
+      { id: 242, hy: "վերահսկողություն", lvl: "B2", tr: "denetim, kontrol", exHy: "Որակի վերահսկողությունը իրականացվում է ամեն օր։", exTr: "Kalite kontrolü her gün yapılmaktadır." },
+      { id: 243, hy: "ստուգում", lvl: "B1", tr: "teftiş, inceleme, kontrol", exHy: "Օդանավակայանում անցանք անվտանգության արագ ստուգում։", exTr: "Havaalanında hızlı bir güvenlik kontrolünden geçtik." },
+      { id: 244, hy: "հայտարարություն", lvl: "B1", tr: "duyuru, ilan, bildiri", exHy: "Դպրոցի պատին փակցված էր կարևոր հայտարարություն։", exTr: "Okulun duvarında önemli bir duyuru asılıydı." },
+      { id: 245, hy: "անհամաձայնություն", lvl: "B2", tr: "anlaşmazlık, uyuşmazlık", exHy: "Այս հարցում մեր միջև կա որոշակի անհամաձայնություն։", exTr: "Bu konuda aramızda belirli bir anlaşmazlık var." },
+      { id: 246, hy: "ամոթ", lvl: "B1", tr: "utanç, ayıp, mahcubiyet", exHy: "Սուտ խոսելը մեծ ամոթ է։", exTr: "Yalan söylemek büyük bir ayıptır." },
+      { id: 247, hy: "գործունեություն", lvl: "B2", tr: "etkinlik, faaliyet, çalışma", exHy: "Ընկերությունը ընդլայնում է իր գործունեությունը երկրում։", exTr: "Şirket ülkedeki faaliyetlerini genişletiyor." },
+      { id: 248, hy: "տարբերակ", lvl: "B1", tr: "seçenek, opsiyon, versiyon, şık", exHy: "Այս առաջադրանքի համար կա երկու ճիշտ տարբերակ։", exTr: "Bu ödev için iki doğru seçenek var." },
+      { id: 249, hy: "սկզբունք", lvl: "B2", tr: "ilke, prensip, kural", exHy: "Արդարությունը մեր աշխատանքի գլխավոր սկզբունքն է։", exTr: "Adalet çalışmamızın temel ilkesidir." },
+      { id: 250, hy: "աշխատավարձ", lvl: "B1", tr: "maaş, ücret, aylık", exHy: "Նա ստանում է բարձր աշխատավարձ իր մասնագիտությամբ։", exTr: "Kendi mesleğinde yüksek bir maaş alıyor." },
+      { id: 251, hy: "մանրուք", lvl: "B1", tr: "detay, ayrıntı, önemsiz şey", exHy: "Պետք չէ նյարդայնանալ նման փոքր մանրուքների համար։", exTr: "Böyle küçük ayrıntılar için sinirlenmeye gerek yok." },
+      { id: 252, hy: "մանրամասնություն", lvl: "B2", tr: "detay, ayrıntı", exHy: "Հաշվետվության մեջ նշված են բոլոր մանրամասնությունները։", exTr: "Raporda tüm ayrıntılar belirtilmiştir." },
+      { id: 253, hy: "ինքնակենսագրություն", lvl: "B2", tr: "otobiyografi, özgeçmiş, CV", exHy: "Աշխատանքի դիմելու համար ուղարկեք ձեր ինքնակենսագրությունը։", exTr: "İşe başvurmak için özgeçmişinizi gönderin." },
+      { id: 254, hy: "կենսագրություն", lvl: "B1", tr: "biyografi, hayat hikayesi", exHy: "Ես կարդացի հայտնի կոմպոզիտորի կենսագրությունը։", exTr: "Ünlü bestecinin biyografisini okudum." },
+      { id: 255, hy: "հուշագրություն", lvl: "C1", tr: "anı, hatırat", exHy: "Ծերունին գրել է իր կյանքի հուշագրությունը։", exTr: "Yaşlı adam hayatının hatıratını yazdı." },
+      { id: 256, hy: "պատահականություն", lvl: "B2", tr: "tesadüf, rastlantı", exHy: "Մեր հանդիպումը պարզապես երջանիկ պատահականություն էր։", exTr: "Karşılaşmamız sadece mutlu bir tesadüftü." },
+      { id: 257, hy: "պատահար", lvl: "B1", tr: "olay, kaza, vaka", exHy: "Ճանապարհին տեղի ունեցած պատահարը լուրջ չէր։", exTr: "Yolda meydana gelen olay ciddi değildi." },
+      { id: 258, hy: "բաժին", lvl: "B1", tr: "bölüm, kısım, departman", exHy: "Ես աշխատում եմ բանկի վարկային բաժնում։", exTr: "Bankanın kredi bölümünde çalışıyorum." },
+      { id: 259, hy: "առաջարկ", lvl: "B1", tr: "öneri, teklif", exHy: "Շնորհակալություն ձեր հետաքրքիր առաջարկի համար։", exTr: "İlginç teklifiniz için teşekkür ederim." },
+      { id: 260, hy: "ղեկավար", lvl: "B1", tr: "yönetici, lider, müdür", exHy: "Մեր բաժնի ղեկավարը շատ փորձառու մասնագետ է։", exTr: "Bölüm yöneticimiz çok deneyimli bir uzmandır." },
+      { id: 261, hy: "տնօրեն", lvl: "B1", tr: "müdür, direktör", exHy: "Դպրոցի տնօրենը շնորհավորեց աշակերտներին։", exTr: "Okul müdürü öğrencileri tebrik etti." },
+      { id: 262, hy: "ենթակա", lvl: "B2", tr: "ast, emrindeki kişi, tabi", exHy: "Բոլոր ենթակաները կատարեցին ղեկավարի հանձնարարությունը։", exTr: "Tüm astlar yöneticinin talimatını yerine getirdi." },
+      { id: 263, hy: "տաղանդ", lvl: "B1", tr: "yetenek, kabiliyet", exHy: "Այս երիտասարդ նկարիչը ունի բացառիկ տաղանդ։", exTr: "Bu genç ressamın olağanüstü bir yeteneği var." },
+      { id: 264, hy: "հանճար", lvl: "B2", tr: "deha, dahi", exHy: "Մոցարտը երաժշտության աշխարհի մեծ հանճար էր։", exTr: "Mozart müzik dünyasının büyük bir dehasıydı." },
+      { id: 265, hy: "հուզմունք", lvl: "B2", tr: "heyecan, duygu yoğunluğu, coşku", exHy: "Ելույթից առաջ ես զգում էի թեթև հուզմունք։", exTr: "Konuşmadan önce hafif bir heyecan hissediyordum." },
+      { id: 266, hy: "ձեռագիր", lvl: "B2", tr: "el yazısı, el yazması", exHy: "Թանգարանում պահվում են հին հայկական ձեռագրեր։", exTr: "Müzede eski Ermeni el yazmaları saklanmaktadır." },
+      { id: 267, hy: "պատկերացում", lvl: "B2", tr: "tasavvur, anlayış", exHy: "Ես չունեմ որևէ պատկերացում այդ ծրագրի մասին։", exTr: "Bu proje hakkında hiçbir fikrim yok." },
+      { id: 268, hy: "ճգնաժամ", lvl: "B2", tr: "kriz, bunalım", exHy: "Երկիրը աստիճանաբար դուրս է գալիս տնտեսական ճգնաժամից։", exTr: "Ülke yavaş yavaş ekonomik krizden çıkıyor." },
+      { id: 269, hy: "կայունություն", lvl: "B2", tr: "istikrar, kararlılık", exHy: "Տնտեսական կայունությունը կարևոր է ներդրումների համար։", exTr: "Ekonomik istikrar yatırımlar için önemlidir." },
+      { id: 270, hy: "արագություն", lvl: "B1", tr: "hız, sürat", exHy: "Գնացքը շարժվում էր շատ բարձր արագությամբ։", exTr: "Tren çok yüksek bir hızla hareket ediyordu." },
+      { id: 271, hy: "մայրցամաք", lvl: "B1", tr: "kıta, anakara", exHy: "Աֆրիկան աշխարհի երկրորդ ամենամեծ մայրցամաքն է։", exTr: "Afrika dünyanın ikinci en büyük kıtasıdır." },
+      { id: 272, hy: "կղզի", lvl: "A2", tr: "ada", exHy: "Ամռանը մենք հանգստացանք մի գեղեցիկ կղզում։", exTr: "Yazın güzel bir adada tatil yaptık." },
+      { id: 273, hy: "ապավեն", lvl: "C1", tr: "sığınak, dayanak", exHy: "Ընտանիքը մարդու ամենահուսալի ապավենն է կյանքում։", exTr: "Aile hayatta insanın en güvenilir dayanağıdır." },
+      { id: 274, hy: "նորարարություն", lvl: "B2", tr: "yenilik, reform", exHy: "Նորարարությունը ընկերության հաջողության բանալին է։", exTr: "Yenilikçilik şirketin başarısının anahtarıdır." },
+      { id: 275, hy: "նորարար", lvl: "B2", tr: "yenilikçi kişi, inovatör", exHy: "Նա հայտնի է որպես տաղանդավոր և համարձակ նորարար։", exTr: "Yetenekli ve cesur bir yenilikçi olarak tanınır." },
+      { id: 276, hy: "գյուտ", lvl: "B1", tr: "icat, buluş", exHy: "Տպագրության գյուտը հեղափոխեց ամբողջ աշխարհը։", exTr: "Matbaanın icadı tüm dünyada devrim yarattı." },
+      { id: 277, hy: "չափանիշ", lvl: "B2", tr: "kriter, ölçüt, standart", exHy: "Սա որակի գնահատման ամենակարևոր չափանիշն է։", exTr: "Bu, kalite değerlendirmesinin en önemli ölçütüdür." },
+      { id: 278, hy: "մթնոլորտ", lvl: "B2", tr: "atmosfer", exHy: "Դասարանում տիրում էր ընկերական և ջերմ մթնոլորտ։", exTr: "Sınıfta samimi ve sıcak bir atmosfer hakimdi." },
+      { id: 279, hy: "ապաստարան", lvl: "B2", tr: "sığınak, barınak", exHy: "Զբոսաշրջիկները գտան ապաստարան ուժեղ անձրևից։", exTr: "Turistler şiddetli yağmurdan korunmak için sığınak buldular." },
+      { id: 280, hy: "ապաստան", lvl: "B2", tr: "sığınak, barınak, korunak", exHy: "Անտառում կենդանիները ապահով ապաստան են գտնում։", exTr: "Ormanda hayvanlar güvenli bir barınak bulurlar." },
+      { id: 281, hy: "նվիրվածություն", lvl: "B2", tr: "adanmışlık, bağlılık, sadakat", exHy: "Աշխատանքի հանդեպ նրա նվիրվածությունը հիացմունք է առաջացնում։", exTr: "İşine olan adanmışlığı hayranlık uyandırıyor." },
+      { id: 282, hy: "կողք", lvl: "A2", tr: "yan, taraf, böğür", exHy: "Այգու կողքին կա մի գեղեցիկ սրճարան։", exTr: "Parkın yanında güzel bir kafe var." },
+      { id: 283, hy: "կողմ", lvl: "A2", tr: "taraf, yön", exHy: "Քաղաքի արևելյան կողմում բարձր լեռներ կան։", exTr: "Şehrin doğu tarafında yüksek dağlar var." },
+      { id: 284, hy: "խոչընդոտ", lvl: "B2", tr: "engel, aksaklık, pürüz", exHy: "Ոչ մի խոչընդոտ մեզ չի կանգնեցնի մեր ճանապարհին։", exTr: "Hiçbir engel bizi yolumuzda durduramayacak." },
+      { id: 285, hy: "արգելք", lvl: "B2", tr: "engel, mani", exHy: "Լեզվական արգելքը կարելի է հաղթահարել ամենօրյա պրակտիկայով։", exTr: "Dil engeli günlük pratikle aşılabilir." },
+      { id: 286, hy: "ճաշակ", lvl: "B1", tr: "zevk, beğeni; tat", exHy: "Դու ունես շատ նուրբ և գեղեցիկ ճաշակ։", exTr: "Çok zarif ve güzel bir zevkin var." },
+      { id: 287, hy: "մի շարք", lvl: "B1", tr: "bir dizi, birtakım, pek çok", exHy: "Ժողովում քննարկվեցին մի շարք կարևոր հարցեր։", exTr: "Toplantıda bir dizi önemli konu ele alındı." },
+      { id: 288, hy: "բառապաշար", lvl: "B2", tr: "kelime hazinesi, söz varlığı, kelime dağarcığı", exHy: "Կարդալը հարստացնում է մարդու բառապաշարը։", exTr: "Okumak insanın kelime hazinesini zenginleştirir." },
+      { id: 289, hy: "կայսրություն", lvl: "B2", tr: "imparatorluk", exHy: "Հռոմեական կայսրությունը մեծ ազդեցություն է ունեցել պատմության վրա։", exTr: "Roma İmparatorluğu tarih üzerinde büyük etki bırakmıştır." },
+      { id: 290, hy: "տերություն", lvl: "B2", tr: "devlet, büyük güç, hükümranlık", exHy: "Հին աշխարհում այդ երկիրը հզոր տերություն էր։", exTr: "Eski dünyada o ülke güçlü bir devletti." },
+      { id: 291, hy: "կայսր", lvl: "B1", tr: "imparator", exHy: "Կայսրը հրամայեց կառուցել նոր քաղաք։", exTr: "İmparator yeni bir şehir inşa edilmesini emretti." },
+      { id: 292, hy: "թագավորություն", lvl: "B1", tr: "krallık", exHy: "Հին հայկական թագավորությունը հայտնի էր իր մշակույթով։", exTr: "Eski Ermeni krallığı kültürüyle tanınırdı." },
+      { id: 293, hy: "անկում", lvl: "B2", tr: "çöküş, gerileme, azalma, yıkılış", exHy: "Գների անկումը ուրախացրեց բոլոր գնորդներին։", exTr: "Fiyatların düşüşü tüm alıcıları sevindirdi." },
+      { id: 294, hy: "ըմպելիք", lvl: "A2", tr: "içecek, meşrubat", exHy: "Ամռանը ես նախընտրում եմ սառը ըմպելիքներ։", exTr: "Yazın soğuk içecekleri tercih ederim." },
+      { id: 295, hy: "թերթ", lvl: "A2", tr: "gazete, sayfa, kâğıt yaprağı", exHy: "Ամեն առավոտ պապիկս կարդում է թարմ թերթ։", exTr: "Dedem her sabah taze gazete okur." },
+      { id: 296, hy: "լրագիր", lvl: "B1", tr: "gazete", exHy: "Ես տեսա այդ հայտարարությունը տեղական լրագրում։", exTr: "O ilanı yerel gazetede gördüm." },
+      { id: 297, hy: "լրագրող", lvl: "B1", tr: "gazeteci, muhabir", exHy: "Լրագրողը հարցազրույց վերցրեց հայտնի երգչից։", exTr: "Gazeteci ünlü şarkıcıyla röportaj yaptı." },
+      { id: 298, hy: "տարածք", lvl: "B1", tr: "alan, arazi, bölge", exHy: "Այգու տարածքը շատ մաքուր է և խնամված։", exTr: "Parkın alanı çok temiz ve bakımlıdır." },
+      { id: 299, hy: "հեղափոխություն", lvl: "B2", tr: "devrim, ihtilal, köklü değişim", exHy: "Տեխնոլոգիական հեղափոխությունը փոխեց աշխատաշուկան։", exTr: "Teknolojik devrim iş piyasasını değiştirdi." },
+      { id: 300, hy: "զենք", lvl: "B1", tr: "silah", exHy: "Խաղաղության պայմաններում զենքը պետք չէ։", exTr: "Barış koşullarında silaha gerek yoktur." }
+    ];
+
+    const PER_PAGE = 5;
+    const TOTAL_PAGES = Math.ceil(WORDS.length / PER_PAGE);
+    let currentPage = 0;
+    const visitedPages = new Set([0]);
+
+    const coverView = document.getElementById("coverView");
+    const listView = document.getElementById("listView");
+    const dotGrid = document.getElementById("dotGrid");
+    const wordList = document.getElementById("wordList");
+    const rangeDisplay = document.getElementById("rangeDisplay");
+    const progressTrack = document.getElementById("progressTrack");
+    const progressFill = document.getElementById("progressFill");
+    const prevBtn = document.getElementById("prevBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const startBtn = document.getElementById("startBtn");
+
+    function buildDotGrid() {
+      dotGrid.innerHTML = "";
+      for (let i = 0; i < TOTAL_PAGES; i++) {
+        const btn = document.createElement("button");
+        btn.className = "dot-btn" + (visitedPages.has(i) ? " visited" : "");
+        const startId = WORDS[i * PER_PAGE].id;
+        const endId = WORDS[Math.min((i + 1) * PER_PAGE - 1, WORDS.length - 1)].id;
+        btn.title = `${startId}–${endId}`;
+        btn.textContent = i + 1;
+        btn.addEventListener("click", () => openPage(i));
+        dotGrid.appendChild(btn);
+      }
+    }
+
+    function renderPage() {
+      const startIdx = currentPage * PER_PAGE;
+      const slice = WORDS.slice(startIdx, startIdx + PER_PAGE);
+      visitedPages.add(currentPage);
+
+      rangeDisplay.textContent = `${slice[0].id}–${slice[slice.length - 1].id} / 300`;
+      const pct = ((currentPage + 1) / TOTAL_PAGES) * 100;
+      progressFill.style.width = `${pct}%`;
+
+      wordList.innerHTML = slice.map(item => `
+        <article class="word-card">
+          <div class="word-top">
+            <span class="word-num">${item.id}.</span>
+            <span class="armenian-word">${item.hy}</span>
+            <span class="badge badge-${item.lvl}">${item.lvl}</span>
+          </div>
+          <div class="word-meaning">${item.tr}</div>
+          <div class="example-box">
+            <div class="armenian-sentence">${item.exHy}</div>
+            <div class="turkish-sentence">${item.exTr}</div>
+          </div>
+        </article>
+      `).join("");
+
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === TOTAL_PAGES - 1;
+      buildDotGrid();
+    }
+
+    function openPage(pageIndex) {
+      currentPage = Math.max(0, Math.min(pageIndex, TOTAL_PAGES - 1));
+      coverView.classList.remove("active");
+      listView.classList.add("active");
+      renderPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openCover() {
+      listView.classList.remove("active");
+      coverView.classList.add("active");
+      buildDotGrid();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    startBtn.addEventListener("click", () => openPage(currentPage));
+    homeBtn.addEventListener("click", openCover);
+    prevBtn.addEventListener("click", () => {
+      if (currentPage > 0) openPage(currentPage - 1);
+    });
+    nextBtn.addEventListener("click", () => {
+      if (currentPage < TOTAL_PAGES - 1) openPage(currentPage + 1);
+    });
+
+    progressTrack.addEventListener("click", (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const targetPage = Math.min(TOTAL_PAGES - 1, Math.floor(ratio * TOTAL_PAGES));
+      openPage(targetPage);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!listView.classList.contains("active")) return;
+      if (e.key === "ArrowRight" && currentPage < TOTAL_PAGES - 1) openPage(currentPage + 1);
+      if (e.key === "ArrowLeft" && currentPage > 0) openPage(currentPage - 1);
+    });
+
+    buildDotGrid();
+  </script>
+</body>
+</html>
