@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doğu Ermenice İsimler (401–500)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #ece8e1;
+      --bg-page: #fcfaf7;
+      --text-main: #181d2c;
+      --text-muted: #555c6e;
+      --accent: #c9184a;
+      --accent-soft: #fdf0f3;
+      --divider: #f1cdd6;
+      --border-soft: #e6d6dc;
+      --spiral-dark: #1f2229;
+      --spiral-mid: #3a3f4b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 14px;
+      line-height: 1.5;
+    }
+
+    .notebook {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      background-color: var(--bg-page);
+      border-radius: 10px 14px 14px 10px;
+      box-shadow: 0 18px 40px rgba(24, 29, 44, 0.14), 0 4px 12px rgba(24, 29, 44, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 680px;
+      border: 1px solid #dfd9cf;
+    }
+
+    /* Sol kenar siyah çizgili defter spirali */
+    .notebook::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 42px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 14px,
+          var(--spiral-dark) 14px,
+          var(--spiral-dark) 20px,
+          transparent 20px,
+          transparent 36px
+        ),
+        linear-gradient(to right, #e2ddd5 0px, #f4f0ea 30px, var(--divider) 39px, transparent 42px);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .notebook::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 24px;
+      width: 10px;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 11px,
+        #d8d2c8 11px,
+        #d8d2c8 23px,
+        transparent 23px,
+        transparent 36px
+      );
+      border-radius: 50%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .page-inner {
+      position: relative;
+      z-index: 4;
+      padding: 22px 32px 26px 66px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Üst imza alanı */
+    .signature-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px dashed var(--divider);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .signature-bar span {
+      color: var(--accent);
+      margin-left: 4px;
+    }
+
+    /* Ekran geçişleri */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* KAPAK EKRANI */
+    .cover-screen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px 12px 32px;
+    }
+
+    .cover-count {
+      font-size: clamp(4.2rem, 11vw, 6.2rem);
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+    }
+
+    .cover-count-sub {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .cover-title {
+      font-size: clamp(1.65rem, 3.8vw, 2.25rem);
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .cover-desc {
+      max-width: 500px;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .dot-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+      margin-bottom: 30px;
+      padding: 16px 18px;
+      border: 1px solid var(--divider);
+      border-radius: 10px;
+      background: #fffdfb;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--divider);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dot:hover,
+    .dot.active {
+      background-color: var(--accent);
+      transform: scale(1.22);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 32px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      box-shadow: 0 4px 12px rgba(201, 24, 74, 0.22);
+    }
+
+    .btn-primary:hover {
+      background-color: #a9143e;
+      transform: translateY(-1px);
+    }
+
+    /* LİSTE EKRANI */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .category-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .range-indicator {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background-color: var(--divider);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      width: 5%;
+      transition: width 0.22s ease;
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .word-card {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .word-card:last-child {
+      border-bottom: none;
+      padding-bottom: 6px;
+    }
+
+    .word-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .word-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 30px;
+    }
+
+    .armenian-word {
+      font-family: "Sylfaen", "Noto Serif Armenian", serif;
+      font-size: 1.48rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    /* Seviye rozetleri */
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    .badge-a1 { background: #e6f4ea; color: #1e6b3a; border: 1px solid #b7dfc4; }
+    .badge-a2 { background: #e3f2fd; color: #1558a6; border: 1px solid #b6d7f7; }
+    .badge-b1 { background: #fff3e0; color: #9c5200; border: 1px solid #fbd29c; }
+    .badge-b2 { background: #fce4ec; color: #a11748; border: 1px solid #f4b6cc; }
+    .badge-c1 { background: #ede7f6; color: #4a238a; border: 1px solid #cbb7ec; }
+
+    .turkish-meaning {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      padding-left: 40px;
+    }
+
+    .example-box {
+      margin-left: 40px;
+      border-left: 3px solid var(--accent);
+      background-color: var(--accent-soft);
+      padding: 9px 14px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .example-hy {
+      font-family: "Sylfaen", "Noto Serif Armenian", serif;
+      font-size: 1.04rem;
+      color: var(--text-main);
+      margin-bottom: 3px;
+      line-height: 1.48;
+    }
+
+    .example-tr {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    /* Navigasyon butonları */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .btn-nav {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid var(--divider);
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-cover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Bordo alt bant */
+    .bottom-banner {
+      background-color: var(--accent);
+      color: #ffffff;
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      position: relative;
+      z-index: 5;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px 8px; }
+      .page-inner { padding: 18px 18px 20px 52px; }
+      .dot-grid { gap: 7px; padding: 12px; }
+      .dot { width: 11px; height: 11px; }
+      .turkish-meaning,
+      .example-box { margin-left: 0; padding-left: 0; }
+      .example-box { padding: 8px 12px; }
+      .word-num { min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="notebook">
+    <div class="page-inner">
+      <div class="signature-bar">
+        Hazırlayan: <span>mertcanozakbas</span>
+      </div>
+
+      <!-- KAPAK EKRANI -->
+      <section id="cover-screen" class="screen cover-screen active">
+        <div class="cover-count">100</div>
+        <div class="cover-count-sub">Toplam Kelime · 401–500</div>
+        <h1 class="cover-title">Doğu Ermenice İsimler</h1>
+        <p class="cover-desc">
+          5. paket (401–500 arası 100 kelime). Seviye rozetleri, Türkçe karşılıkları ve özgün Doğu Ermenice örnek cümleleriyle 5'erli sayfalar halinde çalışın.
+        </p>
+
+        <div id="dot-grid" class="dot-grid" aria-label="Sayfa seçici nokta ızgarası"></div>
+
+        <button id="start-btn" class="btn-primary" type="button">Çalışmaya Başla</button>
+      </section>
+
+      <!-- LİSTE EKRANI -->
+      <section id="list-screen" class="screen">
+        <div class="list-header">
+          <div class="category-title">İSİMLER (5. Paket)</div>
+          <div id="range-indicator" class="range-indicator">401–405 / 500</div>
+        </div>
+
+        <div id="progress-track" class="progress-track" title="Sayfaya atlamak için tıklayın">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div id="word-list" class="word-list"></div>
+
+        <div class="nav-bar">
+          <button id="prev-btn" class="btn-nav" type="button">Önceki</button>
+          <button id="cover-btn" class="btn-nav btn-cover" type="button">Kapak</button>
+          <button id="next-btn" class="btn-nav" type="button">Sonraki</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="bottom-banner">Doğu Ermenice Akademik Öğrenme</footer>
+  </div>
+
+  <script>
+    const words = [
+      { id: 401, hy: "գրպան", level: "A2", tr: "cep", exHy: "Բանալիները դրված են իմ վերարկուի աջ գրպանում:", exTr: "Anahtarlar paltomun sağ cebinde duruyor." },
+      { id: 402, hy: "քանդակ", level: "B1", tr: "heykel, oyma, yontma eser", exHy: "Այգում տեղադրված է քարից պատրաստված գեղեցիկ քանդակ:", exTr: "Parkta taştan yapılmış güzel bir heykel yerleştirilmiştir." },
+      { id: 403, hy: "արձան", level: "B1", tr: "heykel, anıt", exHy: "Քաղաքի գլխավոր հրապարակում կանգնած է հերոսի արձանը:", exTr: "Şehrin ana meydanında kahramanın heykeli duruyor." },
+      { id: 404, hy: "քանդակագործ", level: "B2", tr: "heykeltraş", exHy: "Քանդակագործը երկար աշխատեց այս մարմարե արձանի վրա:", exTr: "Heykeltraş bu mermer heykel üzerinde uzun süre çalıştı." },
+      { id: 405, hy: "թարգմանիչ", level: "B1", tr: "çevirmen, tercüman", exHy: "Թարգմանիչը հիանալի թարգմանեց հանդիպման բոլոր ելույթները:", exTr: "Tercüman toplantıdaki tüm konuşmaları harika çevirdi." },
+      { id: 406, hy: "թարգմանություն", level: "B1", tr: "çeviri, tercüme", exHy: "Այս գրքի հայերեն թարգմանությունը շատ որակյալ է։", exTr: "Bu kitabın Ermenice çevirisi çok kalitelidir." },
+      { id: 407, hy: "զեկուցում", level: "B2", tr: "rapor, bildiri, sunum", exHy: "Նա ներկայացրեց իր գիտական զեկուցումը համաժողովում։", exTr: "Konferansta bilimsel bildirisini sundu." },
+      { id: 408, hy: "զեկույց", level: "B2", tr: "rapor", exHy: "Տարեկան զեկույցը հրապարակվել է ընկերության կայքում:", exTr: "Yıllık rapor şirketin web sitesinde yayımlandı." },
+      { id: 409, hy: "դարակ", level: "A2", tr: "çekmece, raf", exHy: "Գրքերը խնամքով դասավորված են փայտե դարակում:", exTr: "Kitaplar ahşap rafta özenle dizilmiştir." },
+      { id: 410, hy: "ծրար", level: "A2", tr: "zarf", exHy: "Ես նամակը դրեցի սպիտակ ծրարի մեջ։", exTr: "Mektubu beyaz zarfın içine koydum." },
+      { id: 411, hy: "շունչ", level: "B1", tr: "nefes, soluk", exHy: "Առավոտյան նա խորը շունչ քաշեց մաքուր օդում:", exTr: "Sabah temiz havada derin bir nefes aldı." },
+      { id: 412, hy: "նախնի", level: "B2", tr: "ata, cet, dede; öncül, selef", exHy: "Մենք հպարտանում ենք մեր իմաստուն նախնիների ժառանգությամբ։", exTr: "Bilge atalarımızın mirasıyla gurur duyuyoruz." },
+      { id: 413, hy: "սիրողական", level: "B1", tr: "amatör", exHy: "Նա խաղում է սիրողական ֆուտբոլային թիմում:", exTr: "O amatör bir futbol takımında oynuyor." },
+      { id: 414, hy: "պրոֆեսիոնալ", level: "B1", tr: "profesyonel", exHy: "Այս մրցույթին մասնակցում են միայն պրոֆեսիոնալ մարզիկներ։", exTr: "Bu yarışmaya sadece profesyonel sporcular katılıyor." },
+      { id: 415, hy: "հեծանիվ", level: "A1", tr: "bisiklet", exHy: "Առավոտյան ես սիրում եմ այգում հեծանիվ քշել:", exTr: "Sabahları parkta bisiklet sürmeyi severim." },
+      { id: 416, hy: "մեքենա", level: "A1", tr: "araba", exHy: "Հայրս վարում է նոր և հարմարավետ մեքենա:", exTr: "Babam yeni ve konforlu bir araba sürüyor." },
+      { id: 417, hy: "բռնցքամարտ", level: "B1", tr: "boks", exHy: "Նրա եղբայրը արդեն հինգ տարի է զբաղվում է բռնցքամարտով։", exTr: "Kardeşi beş yıldır boksla ilgileniyor." },
+      { id: 418, hy: "վազք", level: "A2", tr: "koşu", exHy: "Առավոտյան վազքը շատ օգտակար է սրտի համար։", exTr: "Sabah koşusu kalp için çok faydalıdır." },
+      { id: 419, hy: "մարզադաշտ", level: "A2", tr: "stadyum", exHy: "Հազարավոր երկրպագուներ հավաքվել էին մեծ մարզադաշտում:", exTr: "Binlerce taraftar büyük stadyumda toplanmıştı." },
+      { id: 420, hy: "թիմ", level: "A2", tr: "tim, takım", exHy: "Մեր թիմը ամեն օր մարզվում է մրցումներից առաջ:", exTr: "Takımımız yarışmalardan önce her gün antrenman yapıyor." },
+      { id: 421, hy: "լող", level: "A2", tr: "yüzme", exHy: "Լողը ամենաօգտակար մարզաձևերից մեկն է:", exTr: "Yüzme en faydalı spor dallarından biridir." },
+      { id: 422, hy: "թենիս", level: "A1", tr: "tenis", exHy: "Կիրակի օրը մենք ընկերներով թենիս ենք խաղալու:", exTr: "Pazar günü arkadaşlarla tenis oynayacağız." },
+      { id: 423, hy: "տոմս", level: "A1", tr: "bilet", exHy: "Ես արդեն գնել եմ ինքնաթիռի երկու տոմս։", exTr: "İki uçak bileti çoktan satın aldım." },
+      { id: 424, hy: "քարտեզ", level: "A2", tr: "harita", exHy: "Զբոսաշրջիկները ուշադիր նայում էին քաղաքի քարտեզին:", exTr: "Turistler şehrin haritasına dikkatle bakıyorlardı." },
+      { id: 425, hy: "նավ", level: "A1", tr: "gemi", exHy: "Մեծ նավը դանդաղ մոտեցավ նավահանգստին:", exTr: "Büyük gemi limana yavaşça yaklaştı." },
+      { id: 426, hy: "ինքնաթիռ", level: "A1", tr: "uçak", exHy: "Մեր ինքնաթիռը վայրէջք կատարեց ճիշտ ժամանակին:", exTr: "Uçağımız tam zamanında iniş yaptı." },
+      { id: 427, hy: "ավտոբուս", level: "A1", tr: "otobüs", exHy: "Ես ամեն առավոտ աշխատանքի եմ գնում ավտոբուսով:", exTr: "Her sabah işe otobüsle gidiyorum." },
+      { id: 428, hy: "ուղևոր", level: "A2", tr: "yolcu", exHy: "Բոլոր ուղևորները զբաղեցրին իրենց տեղերը վագոնում:", exTr: "Tüm yolcular vagondaki yerlerine oturdular." },
+      { id: 429, hy: "տաքսի", level: "A1", tr: "taksi", exHy: "Ուշ ժամի պատճառով մենք տուն վերադարձանք տաքսիով:", exTr: "Saatin geç olması nedeniyle eve taksiyle döndük." },
+      { id: 430, hy: "գնացք", level: "A1", tr: "tren", exHy: "Արագընթաց գնացքը մեկնում է երրորդ կառամատույցից։", exTr: "Hızlı tren üçüncü perondan hareket ediyor." },
+      { id: 431, hy: "ճամփորդություն", level: "A2", tr: "seyahat", exHy: "Մեր ամառային ճամփորդությունը անցավ շատ ուրախ։", exTr: "Yaz seyahatimiz çok neşeli geçti." },
+      { id: 432, hy: "ճանապարհորդություն", level: "B1", tr: "yolculuk, seyahat", exHy: "Երկար ճանապարհորդությունից հետո նրանք վերադարձան տուն:", exTr: "Uzun bir yolculuktan sonra eve döndüler." },
+      { id: 433, hy: "փակ", level: "A1", tr: "kapalı", exHy: "Ցավոք, կիրակի օրերին այս թանգարանը փակ է։", exTr: "Maalesef pazar günleri bu müze kapalıdır." },
+      { id: 434, hy: "բաց", level: "A1", tr: "açık", exHy: "Խանութը բաց է ամեն օր մինչև երեկոյան ինը:", exTr: "Mağaza her gün akşam dokuza kadar açıktır." },
+      { id: 435, hy: "մետրո", level: "A1", tr: "metro", exHy: "Մետրոն քաղաքում տեղաշարժվելու ամենաարագ միջոցն է։", exTr: "Metro şehirde ulaşım sağlamanın en hızlı yoludur." },
+      { id: 436, hy: "մրցույթ", level: "B1", tr: "müsabaka, yarış, yarışma", exHy: "Երիտասարդ երաժիշտները մասնակցեցին միջազգային մրցույթին։", exTr: "Genç müzisyenler uluslararası yarışmaya katıldılar." },
+      { id: 437, hy: "զբոսաշրջիկ", level: "A2", tr: "turist", exHy: "Ամռանը Երևան են այցելում հազարավոր զբոսաշրջիկներ:", exTr: "Yazın Erivan'ı binlerce turist ziyaret ediyor." },
+      { id: 438, hy: "տրանսպորտ", level: "A2", tr: "ulaşım", exHy: "Քաղաքային տրանսպորտը աշխատում է վաղ առավոտից:", exTr: "Şehir içi ulaşım sabah erken saatlerden itibaren çalışır." },
+      { id: 439, hy: "բնակարան", level: "A2", tr: "daire, konut", exHy: "Մենք վարձել ենք լուսավոր բնակարան քաղաքի կենտրոնում:", exTr: "Şehir merkezinde aydınlık bir daire kiraladık." },
+      { id: 440, hy: "երթևեկություն", level: "B1", tr: "trafik", exHy: "Առավոտյան ժամերին փողոցներում երթևեկությունը շատ խիտ է:", exTr: "Sabah saatlerinde sokaklarda trafik çok yoğundur." },
+      { id: 441, hy: "գնել", level: "A1", tr: "satın almak", exHy: "Ես ուզում եմ գնել մի քանի գիրք նվերի համար:", exTr: "Hediye için birkaç kitap satın almak istiyorum." },
+      { id: 442, hy: "վարձել", level: "A2", tr: "kiralamak", exHy: "Հանգստի ժամանակ մենք որոշեցինք մեքենա վարձել:", exTr: "Tatilde araba kiralamaya karar verdik." },
+      { id: 443, hy: "ծանր", level: "A2", tr: "ağır, yoğun", exHy: "Այս ճամպրուկը շատ ծանր է, օգնիր ինձ բարձրացնել:", exTr: "Bu bavul çok ağır, kaldırmama yardım et." },
+      { id: 444, hy: "կանգառ", level: "A2", tr: "durak", exHy: "Ավտոբուսի կանգառը գտնվում է մեր տան դիմաց։", exTr: "Otobüs durağı evimizin karşısında bulunuyor." },
+      { id: 445, hy: "խիտ", level: "B1", tr: "yoğun, sık", exHy: "Անտառում ծառերը շատ խիտ են աճում։", exTr: "Ormanda ağaçlar çok sık büyüyor." },
+      { id: 446, hy: "հասցե", level: "A1", tr: "adres", exHy: "Խնդրում եմ գրեք ձեր նոր տան հասցեն։", exTr: "Lütfen yeni evinizin adresini yazın." },
+      { id: 447, hy: "կայանատեղի", level: "B1", tr: "otopark", exHy: "Առևտրի կենտրոնի մոտ կա մեծ ստորգետնյա կայանատեղի։", exTr: "Alışveriş merkezinin yanında büyük bir yeraltı otoparkı var." },
+      { id: 448, hy: "կայարան", level: "A2", tr: "istasyon, gar", exHy: "Մենք ժամանեցինք երկաթուղային կայարան տասը րոպե շուտ:", exTr: "Tren istasyonuna on dakika erken vardık." },
+      { id: 449, hy: "թաղամաս", level: "B1", tr: "mahalle, semt, bölge", exHy: "Մեր թաղամասը շատ հանգիստ է և կանաչապատ։", exTr: "Mahallemiz çok sakin ve yeşilliklidir." },
+      { id: 450, hy: "մրցակցություն", level: "B2", tr: "rekabet, yarış, çekişme", exHy: "Առողջ մրցակցությունը նպաստում է որակի բարձրացմանը։", exTr: "Sağlıklı rekabet kalitenin artmasına katkı sağlar." },
+      { id: 451, hy: "մրցակից", level: "B1", tr: "rakip", exHy: "Երկու մրցակիցները ցուցադրեցին հավասար և գեղեցիկ խաղ:", exTr: "İki rakip denk ve güzel bir oyun sergiledi." },
+      { id: 452, hy: "անձնագիր", level: "A2", tr: "pasaport", exHy: "Մի մոռացեք վերցնել ձեր անձնագիրը օդանավակայան գնալիս:", exTr: "Havaalanına giderken pasaportunuzu almayı unutmayın." },
+      { id: 453, hy: "ուղի", level: "B1", tr: "yol, rota, hat, güzergah", exHy: "Այս նեղ ուղին տանում է դեպի գեղեցիկ ջրվեժը:", exTr: "Bu dar patika güzel şelaleye doğru gidiyor." },
+      { id: 454, hy: "մայրուղի", level: "B1", tr: "otoyol, ana yol", exHy: "Նոր մայրուղին կապում է երկու խոշոր քաղաքները:", exTr: "Yeni otoyol iki büyük şehri birbirine bağlıyor." },
+      { id: 455, hy: "մայթ", level: "B1", tr: "kaldırım", exHy: "Հետիոտները պետք է քայլեն միայն մայթով։", exTr: "Yayalar sadece kaldırımdan yürümelidir." },
+      { id: 456, hy: "ուղղություն", level: "B1", tr: "yön, istikamet", exHy: "Մենք շարժվում ենք դեպի հյուսիսային ուղղությամբ։", exTr: "Kuzey yönüne doğru ilerliyoruz." },
+      { id: 457, hy: "մոտակայք", level: "B1", tr: "civar, çevre, etraf", exHy: "Հյուրանոցի մոտակայքում կան շատ լավ ռեստորաններ:", exTr: "Otelin civarında çok iyi restoranlar var." },
+      { id: 458, hy: "հասարակական տրանսպորտ", level: "B1", tr: "toplu taşıma", exHy: "Մեծ քաղաքներում հասարակական տրանսպորտը շատ հարմար է։", exTr: "Büyük şehirlerde toplu taşıma çok rahattır." },
+      { id: 459, hy: "միկրոավտոբուս", level: "B1", tr: "minibüs", exHy: "Միկրոավտոբուսը կանգնեց խաչմերուկի մոտ:", exTr: "Minibüs kavşağın yanında durdu." },
+      { id: 460, hy: "ավտոմեքենա", level: "A2", tr: "araba / otomobil", exHy: "Այս էլեկտրական ավտոմեքենան շատ տնտեսող է։", exTr: "Bu elektrikli otomobil çok ekonomiktir." },
+      { id: 461, hy: "ուղղաթիռ", level: "B1", tr: "helikopter", exHy: "Փրկարարական ուղղաթիռը վայրէջք կատարեց լեռան գագաթին:", exTr: "Kurtarma helikopteri dağın zirvesine iniş yaptı." },
+      { id: 462, hy: "լաստանավ", level: "B2", tr: "feribot", exHy: "Մենք լաստանավով անցանք դեպի մյուս ափ։", exTr: "Feribotla karşı kıyıya geçtik." },
+      { id: 463, hy: "բեռնատար մեքենա", level: "B1", tr: "kamyon", exHy: "Բեռնատար մեքենան տեղափոխում էր թարմ մրգեր։", exTr: "Kamyon taze meyve taşıyordu." },
+      { id: 464, hy: "շտապօգնության մեքենա", level: "B1", tr: "ambulans", exHy: "Շտապօգնության մեքենան ժամանեց մի քանի րոպեում։", exTr: "Ambulans birkaç dakika içinde geldi." },
+      { id: 465, hy: "հրշեջ մեքենա", level: "B1", tr: "itfaiye aracı", exHy: "Կարմիր հրշեջ մեքենան արագ շարժվում էր փողոցով:", exTr: "Kırmızı itfaiye aracı sokakta hızla ilerliyordu." },
+      { id: 466, hy: "ոստիկանության մեքենա", level: "B1", tr: "polis aracı", exHy: "Ոստիկանության մեքենան հսկում էր կարգուկանոնը հրապարակում:", exTr: "Polis aracı meydanda düzeni kontrol ediyordu." },
+      { id: 467, hy: "ավտոկայան", level: "B1", tr: "otogar / otobüs terminali", exHy: "Քաղաքային ավտոկայանից մեկնում են միջքաղաքային ավտոբուսներ:", exTr: "Otogardan şehirlerarası otobüsler hareket ediyor." },
+      { id: 468, hy: "երկաթուղային կայարան", level: "B1", tr: "tren istasyonu", exHy: "Երկաթուղային կայարանը գտնվում է քաղաքի հարավային մասում։", exTr: "Tren istasyonu şehrin güney kısmında yer alıyor." },
+      { id: 469, hy: "նավահանգիստ", level: "B1", tr: "liman", exHy: "Առևտրային նավահանգիստը աշխատում է շուրջօրյա։", exTr: "Ticaret limanı 24 saat çalışmaktadır." },
+      { id: 470, hy: "հետիոտնային անցում", level: "B1", tr: "yaya geçidi", exHy: "Փողոցն անցեք միայն հետիոտնային անցումով:", exTr: "Caddeyi sadece yaya geçidinden geçin." },
+      { id: 471, hy: "ավտոկայանատեղի", level: "B1", tr: "otopark", exHy: "Ավտոկայանատեղիում այլևս ազատ տեղ չկար:", exTr: "Otoparkta artık boş yer kalmamıştı." },
+      { id: 472, hy: "կամուրջ", level: "A2", tr: "köprü", exHy: "Հին քարե կամուրջը միացնում է գետի երկու ափերը։", exTr: "Eski taş köprü nehrin iki yakasını birleştiriyor." },
+      { id: 473, hy: "չվացուցակ", level: "B2", tr: "sefer / hareket saati çizelgesi", exHy: "Ստուգեք գնացքների չվացուցակը կայարանի էկրանին:", exTr: "İstasyon ekranından tren sefer saatlerini kontrol edin." },
+      { id: 474, hy: "լուսացույց", level: "A2", tr: "trafik ışığı", exHy: "Երբ վառվում է կանաչ լուսացույցը, կարելի է անցնել:", exTr: "Yeşil trafik ışığı yandığında geçebilirsiniz." },
+      { id: 475, hy: "ճանապարհային նշան", level: "B1", tr: "trafik işareti", exHy: "Վարորդը պետք է ուշադիր հետևի յուրաքանչյուր ճանապարհային նշանի:", exTr: "Sürücü her trafik işaretine dikkatle uymalıdır." },
+      { id: 476, hy: "ուղևորություն", level: "B1", tr: "yolculuk", exHy: "Այս կարճ ուղևորությունը մեզ շատ դրական էներգիա տվեց:", exTr: "Bu kısa yolculuk bize çok pozitif enerji verdi." },
+      { id: 477, hy: "ճանապարհատրանսպորտային պատահար", level: "B2", tr: "trafik kazası", exHy: "Անձրևի պատճառով խաչմերուկում տեղի ունեցավ ճանապարհատրանսպորտային պատահար։", exTr: "Yağmur nedeniyle kavşakta bir trafik kazası meydana geldi." },
+      { id: 478, hy: "ճամպրուկ", level: "A2", tr: "bavul", exHy: "Ես արդեն հավաքել եմ իմ ճամպրուկը վաղվա թռիչքի համար։", exTr: "Yarınki uçuş için bavulumu çoktan topladım." },
+      { id: 479, hy: "ուղեբեռ", level: "B1", tr: "bagaj", exHy: "Խնդրում եմ հանձնեք ձեր ուղեբեռը գրանցման սեղանի մոտ:", exTr: "Lütfen bagajınızı kayıt masasına teslim edin." },
+      { id: 480, hy: "առողջություն", level: "A2", tr: "sağlık", exHy: "Առողջությունը մարդու ամենամեծ հարստությունն է:", exTr: "Sağlık insanın en büyük zenginliğidir." },
+      { id: 481, hy: "առողջ", level: "A1", tr: "sağlıklı", exHy: "Առողջ սնունդը օգնում է պահպանել ուժն ու էներգիան:", exTr: "Sağlıklı beslenme gücü ve enerjiyi korumaya yardımcı olur." },
+      { id: 482, hy: "հիվանդ", level: "A1", tr: "hasta", exHy: "Հիվանդ երեխան մնաց տանը և խմեց տաք թեյ։", exTr: "Hasta çocuk evde kaldı ve sıcak çay içti." },
+      { id: 483, hy: "բուժում", level: "B1", tr: "tedavi", exHy: "Բժիշկը նշանակեց արդյունավետ բուժում։", exTr: "Doktor etkili bir tedavi reçete etti." },
+      { id: 484, hy: "դեղ", level: "A2", tr: "ilaç", exHy: "Խմեք այս դեղը օրական երկու անգամ ուտելուց հետո։", exTr: "Bu ilacı günde iki kez yemekten sonra için." },
+      { id: 485, hy: "հաբ", level: "A2", tr: "hap", exHy: "Այս հաբը արագ անցկացնում է գլխացավը։", exTr: "Bu hap baş ağrısını hızla geçirir." },
+      { id: 486, hy: "հիվանդանոց", level: "A1", tr: "hastane", exHy: "Նոր հիվանդանոցը հագեցած է ժամանակակից սարքավորումներով։", exTr: "Yeni hastane modern ekipmanlarla donatılmıştır." },
+      { id: 487, hy: "ուղեղ", level: "B1", tr: "beyin", exHy: "Մարդու ուղեղը աշխատում է անգամ քնած ժամանակ:", exTr: "İnsan beyni uyurken bile çalışır." },
+      { id: 488, hy: "բերան", level: "A1", tr: "ağız", exHy: "Ատամները լվանալուց հետո լվացեք բերանը մաքուր ջրով։", exTr: "Dişlerinizi fırçaladıktan sonra ağzınızı temiz suyla çalkalayın." },
+      { id: 489, hy: "քիթ", level: "A1", tr: "burun", exHy: "Ցրտից նրա քիթը մի փոքր կարմրել էր։", exTr: "Soğuktan burnu biraz kızarmıştı." },
+      { id: 490, hy: "հիվանդություն", level: "B1", tr: "hastalık", exHy: "Կանխարգելումը օգնում է խուսափել շատ հիվանդություններից:", exTr: "Önleme birçok hastalıktan kaçınmaya yardımcı olur." },
+      { id: 491, hy: "գլուխ", level: "A1", tr: "baş", exHy: "Այսօր առավոտից գլուխս մի փոքր ցավում է։", exTr: "Bugün sabahtan beri başım biraz ağrıyor." },
+      { id: 492, hy: "ոտք", level: "A1", tr: "ayak, bacak", exHy: "Երկար քայլելուց հետո իմ ոտքերը հոգնեցին:", exTr: "Uzun yürüyüşten sonra ayaklarım yoruldu." },
+      { id: 493, hy: "աչք", level: "A1", tr: "göz", exHy: "Նա ունի շատ գեղեցիկ և արտահայտիչ կանաչ աչքեր:", exTr: "Çok güzel ve etkileyici yeşil gözleri var." },
+      { id: 494, hy: "սիրտ", level: "A1", tr: "kalp", exHy: "Արագ վազքից հետո սիրտս ուժեղ բաբախում էր։", exTr: "Hızlı koşudan sonra kalbim hızlı çarpıyordu." },
+      { id: 495, hy: "սրունք", level: "B2", tr: "bacak, baldır", exHy: "Մարզման ժամանակ նա թեթև վնասեց սրունքը:", exTr: "Antrenman sırasında bacağını hafifçe incitti." },
+      { id: 496, hy: "բազուկ", level: "B1", tr: "kol", exHy: "Ուժեղ բազուկները օգնում են ծանր իրեր բարձրացնելիս։", exTr: "Güçlü kollar ağır eşyaları kaldırırken yardımcı olur." },
+      { id: 497, hy: "ականջ", level: "A1", tr: "kulak", exHy: "Մենք լսում ենք երաժշտությունը մեր ականջներով:", exTr: "Müziği kulaklarımızla dinleriz." },
+      { id: 498, hy: "շուրթ", level: "A2", tr: "dudak", exHy: "Ցուրտ քամուց նրա շուրթերը չորացել էին:", exTr: "Soğuk rüzgardan dudakları kurumuştu." },
+      { id: 499, hy: "ձեռք", level: "A1", tr: "el", exHy: "Հաց ուտելուց առաջ պետք է լվանալ ձեռքերը։", exTr: "Yemek yemeden önce elleri yıkamak gerekir." },
+      { id: 500, hy: "ուս", level: "A2", tr: "omuz", exHy: "Ուսապարկը կախված էր նրա աջ ուսից։", exTr: "Sırt çantası sağ omzundan asılıydı." }
+    ];
+
+    const PAGE_SIZE = 5;
+    const TOTAL_PAGES = Math.ceil(words.length / PAGE_SIZE);
+    let currentPage = 0;
+
+    const coverScreen = document.getElementById("cover-screen");
+    const listScreen = document.getElementById("list-screen");
+    const dotGrid = document.getElementById("dot-grid");
+    const wordList = document.getElementById("word-list");
+    const rangeIndicator = document.getElementById("range-indicator");
+    const progressFill = document.getElementById("progress-fill");
+    const progressTrack = document.getElementById("progress-track");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const coverBtn = document.getElementById("cover-btn");
+    const startBtn = document.getElementById("start-btn");
+
+    function badgeClass(level) {
+      const l = level.toLowerCase();
+      if (l.startsWith("a1")) return "badge-a1";
+      if (l.startsWith("a2")) return "badge-a2";
+      if (l.startsWith("b1")) return "badge-b1";
+      if (l.startsWith("b2")) return "badge-b2";
+      return "badge-c1";
+    }
+
+    // 10'lu nokta ızgarası (20 sayfa = 2 satır x 10 sütun)
+    for (let i = 0; i < TOTAL_PAGES; i++) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "dot";
+      const startId = words[i * PAGE_SIZE].id;
+      const endId = words[Math.min((i + 1) * PAGE_SIZE, words.length) - 1].id;
+      dot.title = `${startId}–${endId}`;
+      dot.setAttribute("aria-label", `${startId}–${endId} aralığına git`);
+      dot.addEventListener("click", () => {
+        currentPage = i;
+        openList();
+      });
+      dotGrid.appendChild(dot);
+    }
+
+    function openCover() {
+      listScreen.classList.remove("active");
+      coverScreen.classList.add("active");
+      updateDots();
+    }
+
+    function openList() {
+      coverScreen.classList.remove("active");
+      listScreen.classList.add("active");
+      renderPage();
+    }
+
+    function updateDots() {
+      const dots = dotGrid.querySelectorAll(".dot");
+      dots.forEach((d, idx) => {
+        d.classList.toggle("active", idx === currentPage);
+      });
+    }
+
+    function renderPage() {
+      const start = currentPage * PAGE_SIZE;
+      const slice = words.slice(start, start + PAGE_SIZE);
+
+      wordList.innerHTML = slice.map((item) => `
+        <article class="word-card">
+          <div class="word-top">
+            <span class="word-num">${item.id}.</span>
+            <span class="armenian-word">${item.hy}</span>
+            <span class="badge ${badgeClass(item.level)}">${item.level}</span>
+          </div>
+          <div class="turkish-meaning">${item.tr}</div>
+          <div class="example-box">
+            <div class="example-hy">${item.exHy}</div>
+            <div class="example-tr">${item.exTr}</div>
+          </div>
+        </article>
+      `).join("");
+
+      const firstId = slice[0].id;
+      const lastId = slice[slice.length - 1].id;
+      rangeIndicator.textContent = `${firstId}–${lastId} / 500`;
+      progressFill.style.width = `${((currentPage + 1) / TOTAL_PAGES) * 100}%`;
+
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === TOTAL_PAGES - 1;
+      updateDots();
+    }
+
+    startBtn.addEventListener("click", openList);
+    coverBtn.addEventListener("click", openCover);
+
+    prevBtn.addEventListener("click", () => {
+      if (currentPage > 0) {
+        currentPage--;
+        renderPage();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentPage < TOTAL_PAGES - 1) {
+        currentPage++;
+        renderPage();
+      }
+    });
+
+    progressTrack.addEventListener("click", (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 0.9999);
+      currentPage = Math.floor(ratio * TOTAL_PAGES);
+      renderPage();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!listScreen.classList.contains("active")) return;
+      if (e.key === "ArrowRight" && currentPage < TOTAL_PAGES - 1) {
+        currentPage++;
+        renderPage();
+      } else if (e.key === "ArrowLeft" && currentPage > 0) {
+        currentPage--;
+        renderPage();
+      }
+    });
+
+    updateDots();
+  </script>
+</body>
+</html>
