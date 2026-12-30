@@ -50,6 +50,23 @@
       box-shadow: 0 4px 16px rgba(0,0,0,.12);
     }
     .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .sub-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px;
+      padding: 6px; border: 1px solid var(--line); border-radius: 13px;
+      background: rgba(255,255,255,.025);
+    }
+    .sub-tab {
+      appearance: none; border: 1px solid transparent; border-radius: 9px;
+      padding: 9px 15px; background: transparent; color: var(--muted);
+      font: inherit; font-size: .92rem; font-weight: 700; letter-spacing: .02em;
+      cursor: pointer; transition: .18s ease;
+    }
+    .sub-tab:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .sub-tab[aria-selected="true"] {
+      color: var(--text); background: #1f3350; border-color: rgba(139,183,255,.35);
+      box-shadow: 0 3px 12px rgba(0,0,0,.14);
+    }
+    .sub-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .section-head { display:flex; justify-content:space-between; align-items:end; gap:16px; margin: 24px 0 16px; }
     h2 { font-size: 1.25rem; margin: 0; }
     .count { color: var(--muted); font-size: .9rem; }
@@ -73,6 +90,10 @@
       border-radius: 18px; background: rgba(255,255,255,.025); color: var(--muted);
     }
     .empty strong { display:block; color: var(--text); font-size: 1.08rem; margin-bottom: 7px; }
+    .empty code {
+      color: var(--accent2); background: rgba(139,183,255,.1);
+      padding: 2px 6px; border-radius: 6px; font-size: .9em;
+    }
     .hidden { display: none !important; }
     footer { border-top: 1px solid var(--line); padding: 20px 0 30px; color: var(--muted); font-size: .85rem; }
     @media (max-width: 650px) {
@@ -80,8 +101,8 @@
       .grid { grid-template-columns: 1fr; gap: 12px; }
       .app { min-height: 190px; }
       .section-head { align-items: start; flex-direction:column; gap:4px; }
-      .tabs { display: grid; grid-template-columns: 1fr 1fr; }
-      .tab { padding: 11px 8px; font-size: .92rem; }
+      .tabs, .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+      .tab, .sub-tab { padding: 11px 8px; font-size: .9rem; text-align: center; }
     }
   </style>
 </head>
@@ -206,44 +227,115 @@
     <section id="vocabulary-panel" role="tabpanel" aria-labelledby="vocabulary-tab" hidden>
       <div class="section-head">
         <h2>Kelime Çalışma Uygulamaları</h2>
-        <span class="count">Çalışmak istediğiniz uygulamayı seçin</span>
+        <span class="count">Kategori seçerek çalışmaya başlayın</span>
       </div>
-      <div class="grid" id="vocabulary-apps">
-        <a class="app" href="./1-100-fiiller.html">
-  <div class="icon">📚</div>
-  <h3>1-100 Fiiller</h3>
-  <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
-  <span class="open">Uygulamayı aç →</span>
-</a>
-        <a class="app" href="./101-200-fiiller.html">
-  <div class="icon">📚</div>
-  <h3>101-200 Fiiller</h3>
-  <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
-  <span class="open">Uygulamayı aç →</span>
-</a>
-        <a class="app" href="./201-300-fiiller.html">
-  <div class="icon">📚</div>
-  <h3>201-300 Fiiller</h3>
-  <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
-  <span class="open">Uygulamayı aç →</span>
-</a>
-        <a class="app" href="./301-400-fiiller.html">
-  <div class="icon">📚</div>
-  <h3>301-400 Fiiller</h3>
-  <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
-  <span class="open">Uygulamayı aç →</span>
-</a>
-        
+
+      <nav class="sub-tabs" role="tablist" aria-label="Kelime kategorileri">
+        <button class="sub-tab" id="verbs-tab" type="button" role="tab"
+                aria-selected="true" aria-controls="verbs-panel">
+          FİİLLER
+        </button>
+        <button class="sub-tab" id="nouns-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="nouns-panel" tabindex="-1">
+          İSİMLER
+        </button>
+        <button class="sub-tab" id="adjectives-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="adjectives-panel" tabindex="-1">
+          SIFATLAR
+        </button>
+        <button class="sub-tab" id="adverbs-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="adverbs-panel" tabindex="-1">
+          ZARFLAR
+        </button>
+      </nav>
+
+      <!-- FİİLLER -->
+      <div id="verbs-panel" class="grid" role="tabpanel" aria-labelledby="verbs-tab">
+        <a class="app" href="./fiiller/1-100-fiiller.html">
+          <div class="icon" aria-hidden="true">📚</div>
+          <h3>1-100 Fiiller</h3>
+          <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
+          <span class="open">Uygulamayı aç →</span>
+        </a>
+        <a class="app" href="./fiiller/101-200-fiiller.html">
+          <div class="icon" aria-hidden="true">📚</div>
+          <h3>101-200 Fiiller</h3>
+          <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
+          <span class="open">Uygulamayı aç →</span>
+        </a>
+        <a class="app" href="./fiiller/201-300-fiiller.html">
+          <div class="icon" aria-hidden="true">📚</div>
+          <h3>201-300 Fiiller</h3>
+          <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
+          <span class="open">Uygulamayı aç →</span>
+        </a>
+        <a class="app" href="./fiiller/301-400-fiiller.html">
+          <div class="icon" aria-hidden="true">📚</div>
+          <h3>301-400 Fiiller</h3>
+          <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
+          <span class="open">Uygulamayı aç →</span>
+        </a>
 
         <!--
-          YENİ KELİME UYGULAMASI EKLEME ŞABLONU:
-          Bu yorum satırını silmeden, aşağıdaki örneği kopyalayıp
-          vocabulary-apps alanına ekleyebilirsiniz.
+          YENİ FİİL UYGULAMASI EKLEME ŞABLONU:
+          <a class="app" href="./fiiller/401-500-fiiller.html">
+            <div class="icon" aria-hidden="true">📚</div>
+            <h3>401-500 Fiiller</h3>
+            <p>Doğu Ermenice fiil kelimeleri çalışma uygulaması.</p>
+            <span class="open">Uygulamayı aç →</span>
+          </a>
+        -->
+      </div>
 
-          <a class="app" href="./kelime-test.html">
-            <div class="icon" aria-hidden="true">📝</div>
-            <h3>Kelime Testi</h3>
-            <p>Doğu Ermenice kelime bilgisi testi.</p>
+      <!-- İSİMLER -->
+      <div id="nouns-panel" class="grid" role="tabpanel" aria-labelledby="nouns-tab" hidden>
+        <div class="empty">
+          <strong>Yakında eklenecek</strong>
+          Bu bölümdeki Doğu Ermenice isim çalışma uygulamaları <code>./isimler/</code> klasörüne eklendikçe burada listelenecektir.
+        </div>
+
+        <!--
+          YENİ İSİM UYGULAMASI EKLEME ŞABLONU (yukarıdaki .empty kutusunu silip ekleyin):
+          <a class="app" href="./isimler/1-100-isimler.html">
+            <div class="icon" aria-hidden="true">📘</div>
+            <h3>1-100 İsimler</h3>
+            <p>Doğu Ermenice isim kelimeleri çalışma uygulaması.</p>
+            <span class="open">Uygulamayı aç →</span>
+          </a>
+        -->
+      </div>
+
+      <!-- SIFATLAR -->
+      <div id="adjectives-panel" class="grid" role="tabpanel" aria-labelledby="adjectives-tab" hidden>
+        <div class="empty">
+          <strong>Yakında eklenecek</strong>
+          Bu bölümdeki Doğu Ermenice sıfat çalışma uygulamaları <code>./sifatlar/</code> klasörüne eklendikçe burada listelenecektir.
+        </div>
+
+        <!--
+          YENİ SIFAT UYGULAMASI EKLEME ŞABLONU (yukarıdaki .empty kutusunu silip ekleyin):
+          <a class="app" href="./sifatlar/1-100-sifatlar.html">
+            <div class="icon" aria-hidden="true">📙</div>
+            <h3>1-100 Sıfatlar</h3>
+            <p>Doğu Ermenice sıfat kelimeleri çalışma uygulaması.</p>
+            <span class="open">Uygulamayı aç →</span>
+          </a>
+        -->
+      </div>
+
+      <!-- ZARFLAR -->
+      <div id="adverbs-panel" class="grid" role="tabpanel" aria-labelledby="adverbs-tab" hidden>
+        <div class="empty">
+          <strong>Yakında eklenecek</strong>
+          Bu bölümdeki Doğu Ermenice zarf çalışma uygulamaları <code>./zarflar/</code> klasörüne eklendikçe burada listelenecektir.
+        </div>
+
+        <!--
+          YENİ ZARF UYGULAMASI EKLEME ŞABLONU (yukarıdaki .empty kutusunu silip ekleyin):
+          <a class="app" href="./zarflar/1-100-zarflar.html">
+            <div class="icon" aria-hidden="true">📗</div>
+            <h3>1-100 Zarflar</h3>
+            <p>Doğu Ermenice zarf kelimeleri çalışma uygulaması.</p>
             <span class="open">Uygulamayı aç →</span>
           </a>
         -->
@@ -256,42 +348,56 @@
   </main>
 
   <script>
-    const tabs = [
-      document.getElementById('reading-tab'),
-      document.getElementById('vocabulary-tab')
-    ];
-    const panels = [
-      document.getElementById('reading-panel'),
-      document.getElementById('vocabulary-panel')
-    ];
-
-    function activateTab(index) {
-      tabs.forEach((tab, i) => {
-        const selected = i === index;
-        tab.setAttribute('aria-selected', String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-        panels[i].hidden = !selected;
-      });
-      tabs[index].focus();
-    }
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => {
-        tabs.forEach((item, i) => {
+    function initTabGroup(tabList, panelList) {
+      function activateTab(index, shouldFocus = false) {
+        tabList.forEach((tab, i) => {
           const selected = i === index;
-          item.setAttribute('aria-selected', String(selected));
-          item.tabIndex = selected ? 0 : -1;
-          panels[i].hidden = !selected;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          panelList[i].hidden = !selected;
+        });
+        if (shouldFocus) tabList[index].focus();
+      }
+
+      tabList.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(index, false));
+        tab.addEventListener('keydown', event => {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            activateTab((index + 1) % tabList.length, true);
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            activateTab((index - 1 + tabList.length) % tabList.length, true);
+          }
         });
       });
+    }
 
-      tab.addEventListener('keydown', event => {
-        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-          event.preventDefault();
-          activateTab(index === 0 ? 1 : 0);
-        }
-      });
-    });
+    initTabGroup(
+      [
+        document.getElementById('reading-tab'),
+        document.getElementById('vocabulary-tab')
+      ],
+      [
+        document.getElementById('reading-panel'),
+        document.getElementById('vocabulary-panel')
+      ]
+    );
+
+    initTabGroup(
+      [
+        document.getElementById('verbs-tab'),
+        document.getElementById('nouns-tab'),
+        document.getElementById('adjectives-tab'),
+        document.getElementById('adverbs-tab')
+      ],
+      [
+        document.getElementById('verbs-panel'),
+        document.getElementById('nouns-panel'),
+        document.getElementById('adjectives-panel'),
+        document.getElementById('adverbs-panel')
+      ]
+    );
   </script>
 </body>
 </html>
